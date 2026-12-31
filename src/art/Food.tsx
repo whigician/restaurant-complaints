@@ -44,8 +44,15 @@ export function Snowflake({
   );
 }
 
+interface PlateSideProps {
+  hot: boolean;
+  shadow?: boolean;
+  /** Under a cover nobody can see whether it is hot or cold. */
+  covered?: boolean;
+}
+
 /** Plate of chicken pasta seen from the side. (0, 0) is where it stands on the table. */
-export function PlateSide({ hot, shadow = true }: { hot: boolean; shadow?: boolean }) {
+export function PlateSide({ hot, shadow = true, covered = false }: PlateSideProps) {
   return (
     <g>
       {shadow && <ellipse cy="2" rx="84" ry="13" fill={C.ink} opacity=".16" />}
@@ -77,8 +84,31 @@ export function PlateSide({ hot, shadow = true }: { hot: boolean; shadow?: boole
           <path d="M12-58c2-14 16-18 24-16 0 10-8 20-24 16z" fill={C.leaf} />
         </g>
       </g>
-      {hot ? <Steam y={-72} scale={0.9} /> : <Snowflake x={-52} y={-64} size={0.6} color={C.iceDeep} />}
-      {!hot && <Snowflake x={56} y={-74} size={0.44} />}
+      {!covered && hot && <Steam y={-72} scale={0.9} />}
+      {!covered && !hot && (
+        <>
+          <Snowflake x={-52} y={-64} size={0.6} color={C.iceDeep} />
+          <Snowflake x={56} y={-74} size={0.44} />
+        </>
+      )}
+      {covered && <Cloche />}
+    </g>
+  );
+}
+
+/** The cover of a dish: polished steel. It fits on a PlateSide; its knob is at (0, -97). */
+export function Cloche() {
+  return (
+    <g>
+      <circle cy="-97" r="9.5" fill={C.steelDeep} />
+      <circle cx="2" cy="-99" r="6" fill={C.white} />
+      <path d="M-74-14c0-46 32-76 74-76s74 30 74 76z" fill="#C6D4DE" />
+      <path d="M-74-14c0-46 32-76 74-76-32 8-49 34-50 76z" fill="#9FB4C2" />
+      <path d="M-34-14c1-34 10-56 30-70-9 18-13 40-13 70z" fill="#E9F1F6" />
+      <path d="M24-85c26 11 42 36 44 71H52c-2-30-10-54-28-71z" fill={C.white} />
+      <path d="M58-60c8 11 15 26 16 46h-8c0-18-2-32-8-46z" fill="#FFD79A" />
+      <rect x="-83" y="-20" width="166" height="11" rx="5.5" fill={C.steelDeep} />
+      <path d="M-78-16.5H78" stroke={C.white} strokeWidth="4" strokeLinecap="round" />
     </g>
   );
 }

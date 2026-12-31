@@ -4,7 +4,7 @@ import type { Pose } from '../people/rig.ts';
 /** A doorway is narrow: the same gestures as in the restaurant, with the hands higher and closer to the body. */
 const atDoor = (stance: Stance, hands: Partial<Pose>): Stance => ({ ...stance, pose: { ...stance.pose, ...hands } });
 
-const waving = atDoor(CUSTOMER.calling, { nearX: 57, nearY: -102, nearTurn: 6 });
+const waving = atDoor(CUSTOMER.calling, { nearX: 62, nearY: -86, nearTurn: 10 });
 const smiling = atDoor(CUSTOMER.happy, { nearX: 58, nearY: -98, nearTurn: 6 });
 const worried = atDoor(CUSTOMER.worried, { nearX: 57, nearY: -78, nearTurn: 8 });
 const asking = atDoor(CUSTOMER.asking, { nearX: 56, nearY: -92, nearTurn: 4 });

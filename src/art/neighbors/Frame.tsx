@@ -3,8 +3,8 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useEntrance } from '../../motion/Entrance.tsx';
 import { useDelayed } from '../../motion/useDelayed.ts';
 import { C } from '../palette.ts';
+import { wallDeep } from './wall.ts';
 import css from './Neighbors.module.css';
-import { wallDeep } from './walls.ts';
 
 interface FrameProps {
   x: number;

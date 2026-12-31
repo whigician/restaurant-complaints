@@ -9,6 +9,6 @@
 .crew svg {
   display: block;
   height: var(--crew);
-  aspect-ratio: 208 / 236;
+  aspect-ratio: 252 / 286;
   overflow: visible;
 }

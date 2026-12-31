@@ -1,11 +1,11 @@
 import { ArrowRight, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { ServedTable } from '../art/Plate.tsx';
+import { DiningRoom } from '../art/dining/DiningRoom.tsx';
+import { HOT_DISH, LIFT, NO_DISH, useStory } from '../art/dining/story.ts';
 import { lesson } from '../content/lesson.ts';
 import { slideProgress, useProgress } from '../lib/Progress.tsx';
 import { fanfare } from '../lib/sounds.ts';
-import { LIFT } from '../motion/jolt.ts';
 import { settle } from '../motion/springs.ts';
 import type { EndingProps } from '../reader/types.ts';
 import { Burst } from '../ui/Burst.tsx';
@@ -14,7 +14,7 @@ import { Tick } from '../ui/Marks.tsx';
 import css from './Finish.module.css';
 import { ACTIVITIES } from './registry.tsx';
 
-/** Seconds until the words appear, once the cover is off the plate, and how long the bill prints. */
+/** Seconds until the words appear, once the cover is off the dish, and how long the bill prints. */
 const REVEAL = LIFT + 0.35;
 const PRINTING = 1.1;
 
@@ -24,7 +24,7 @@ const enter = (delay: number) => ({
   transition: { ...settle, delay, opacity: { duration: 0.14, delay } },
 });
 
-/** The end of the meal: a hot plate, and a bill with the mistakes taken off. */
+/** The end of the meal: the room of the first slide, a hot dish, and a bill with the mistakes taken off. */
 export function Finish({ open, onClose, onGo }: EndingProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { attempts, dispatch } = useProgress();
@@ -64,9 +64,13 @@ export function Finish({ open, onClose, onGo }: EndingProps) {
             <X aria-hidden="true" />
           </button>
 
-          <div className={css.table}>
-            <ServedTable hot={ready} />
-            {ready && <Burst delay={LIFT + 0.1} />}
+          <div className={css.room}>
+            <Ending hot={ready} />
+            {ready && (
+              <span className={css.dish}>
+                <Burst delay={LIFT + 0.1} />
+              </span>
+            )}
           </div>
 
           <div className={css.words}>
@@ -145,4 +149,12 @@ export function Finish({ open, onClose, onGo }: EndingProps) {
       )}
     </dialog>
   );
+}
+
+function Ending({ hot }: { hot: boolean }) {
+  const moment = useStory(hot ? HOT_DISH : NO_DISH);
+  const title = hot
+    ? 'The pasta is hot now. The customer, the waiter and the chef smile.'
+    : 'The customer holds her knife and fork, and the waiter is ready to write.';
+  return <DiningRoom title={title} moment={moment} />;
 }

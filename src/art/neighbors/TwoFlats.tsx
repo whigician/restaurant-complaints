@@ -1,15 +1,16 @@
 import { useId, type ReactNode } from 'react';
 import type { Voice } from '../../lib/voice.ts';
 import { C } from '../palette.ts';
+import { SIMGE_LOOK } from '../people/looks/simge.tsx';
+import { WILSON_LOOK } from '../people/looks/wilson.tsx';
 import { Person } from '../people/Person.tsx';
 import { CUSTOMER } from '../people/poses.ts';
 import { Frame } from './Frame.tsx';
-import { SIMGE, WILSON } from './looks.tsx';
 import css from './Neighbors.module.css';
 import { Bedroom, UtilityRoom } from './Rooms.tsx';
 import { Sky } from './Sky.tsx';
 import { TALK } from './talk.ts';
-import { wall, wallDeep } from './walls.ts';
+import { wall, wallDeep } from './wall.ts';
 
 /** A doorway with a person in it. They stand behind the frame, so nothing of them can cross it. */
 const opening = 'M0 640V469a88 88 0 0 1 176 0v171z';
@@ -58,11 +59,12 @@ export function TwoFlats({ calm, part, answered, fuss, speaking, voice }: TwoFla
         {(quiet) => <UtilityRoom calm={quiet} />}
       </Frame>
       <Doorway x={54}>
-        <Person look={WILSON} stance={wilson} voice={lips('prompt')} listening={speaking === 'reply'} />
+        <Person look={WILSON_LOOK} stance={wilson} voice={lips('prompt')} listening={speaking === 'reply'} />
       </Doorway>
       <Doorway x={262}>
         <Person
-          look={SIMGE}
+          look={SIMGE_LOOK}
+          facing="left"
           stance={answered ? simge : CUSTOMER.calm}
           voice={lips('reply')}
           listening={speaking === 'prompt'}

@@ -2,6 +2,7 @@ import { useAnimationFrame, useReducedMotion } from 'motion/react';
 import { useId, useRef, type ReactNode } from 'react';
 import type { Voice } from '../lib/voice.ts';
 import { useEntrance } from '../motion/Entrance.tsx';
+import { ease } from '../motion/ease.ts';
 import { Spring } from '../motion/spring.ts';
 import { BillOnTable, Glass, Landing, PlateSide } from './Food.tsx';
 import { C } from './palette.ts';
@@ -127,11 +128,14 @@ const SHOTS: Record<Shot, readonly [x: number, y: number, zoom: number]> = {
   wide: [480, 270, 1],
   waiter: [436, 262, 1.13],
   customer: [524, 262, 1.13],
-  plate: [496, 340, 1.34],
+  plate: [496, 316, 1.24],
 };
 
 /** How far the waiter has to walk to be out of the picture. */
 const KITCHEN = -520;
+
+/** Seconds it takes to turn around. */
+const TURN = 0.38;
 
 interface RestaurantSceneProps extends SceneState {
   title: string;
@@ -169,6 +173,10 @@ export function RestaurantScene({
     zoom: new Spring(1, 13, 7),
     walk: new Spring(0, 34, 9.6),
   });
+  // He turns to the kitchen (0) before he goes, and comes back turned to the table (1).
+  const turned = useRef(1);
+  const view = useRef(1);
+  const swing = useRef(0);
 
   useAnimationFrame((_, delta) => {
     const { x, y, zoom, walk } = springs.current;
@@ -188,9 +196,15 @@ export function RestaurantScene({
       `translate(${((cx - 480) * 0.35).toFixed(2)} ${((cy - 270) * 0.2).toFixed(2)})`,
     );
 
-    const target = away ? KITCHEN : 0;
+    // Out of sight he may be quicker.
+    const share = seconds / (walk.value < KITCHEN * 0.7 ? TURN / 4 : TURN);
+    turned.current = still ? 1 : Math.min(Math.max(turned.current + (away ? -share : share), 0), 1);
+    view.current = ease(turned.current) * 2 - 1;
+
+    const target = away && (still || turned.current < 0.3) ? KITCHEN : 0;
     const step = still ? walk.jump(target) : walk.step(target, seconds);
     const pace = Math.min(Math.abs(walk.speed) / 420, 1);
+    swing.current = Math.sin(step / 46) * pace;
     const bob = -Math.abs(Math.sin(step / 46)) * 13 * pace;
     walker.current?.setAttribute(
       'transform',
@@ -207,7 +221,7 @@ export function RestaurantScene({
         <g ref={back}>
           <Room bare={bare} />
           <Lamp x={300} drop={20} />
-          <Lamp x={660} drop={48} />
+          <Lamp x={668} drop={-12} />
         </g>
         <Plant x={36} y={404} />
         <Plant x={930} y={398} />
@@ -218,9 +232,11 @@ export function RestaurantScene({
             enter={at(3)}
             voice={speaker === 'waiter' ? (voice ?? true) : null}
             listening={speaker === 'customer'}
+            swing={swing}
+            view={view}
             holding={
               plate === 'waiter' && (
-                <g transform="translate(20 -13) scale(.705)">
+                <g transform="scale(.705)">
                   <PlateSide hot={hot} shadow={false} />
                 </g>
               )
@@ -279,7 +295,7 @@ export function TableTalk({ title, order, waiter, customer, speaker, voice, plat
       <defs>
         <Gingham id={cloth} size={30} />
       </defs>
-      <g transform="translate(112 222) scale(.86)">
+      <g transform="translate(112 222) scale(.81)">
         <Waiter
           stance={waiter}
           enter={at(3)}
@@ -287,7 +303,7 @@ export function TableTalk({ title, order, waiter, customer, speaker, voice, plat
           listening={speaker === 'customer'}
         />
       </g>
-      <g transform="translate(298 226) scale(.86)">
+      <g transform="translate(296 226) scale(.81)">
         <Customer
           stance={customer}
           enter={at(4)}

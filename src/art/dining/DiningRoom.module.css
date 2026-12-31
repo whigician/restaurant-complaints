@@ -1,0 +1,91 @@
+.scene {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.scene [data-touch] {
+  cursor: pointer;
+}
+
+.floor {
+  fill: var(--field-deep);
+}
+.tiles {
+  fill: color-mix(in oklab, var(--field-deep) 90%, var(--tile, #2c48a8));
+}
+.skirting {
+  fill: var(--field-pale);
+}
+
+.snow {
+  animation: snow 14s linear infinite;
+}
+
+@keyframes snow {
+  to {
+    transform: translateY(290px);
+  }
+}
+
+.lights {
+  animation: lights 9s steps(1) infinite;
+}
+
+@keyframes lights {
+  62% {
+    opacity: 0.55;
+  }
+  66% {
+    opacity: 1;
+  }
+}
+
+.ladle {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: hang 4.6s ease-in-out infinite alternate;
+}
+.ladle:nth-of-type(2n) {
+  animation-duration: 3.7s;
+}
+
+@keyframes hang {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+  }
+}
+
+.tap {
+  transform-box: fill-box;
+  transform-origin: 88% 100%;
+  animation: tap 0.62s ease-in-out infinite;
+}
+
+@keyframes tap {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: rotate(15deg);
+  }
+}
+
+/* Where the floor does not fit, the cat is asked to come up to the table. */
+.cat {
+  transform: var(--cat, none);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow,
+  .lights,
+  .ladle,
+  .tap {
+    animation: none;
+  }
+}

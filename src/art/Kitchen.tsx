@@ -2,7 +2,7 @@ import { motion } from 'motion/react';
 import { useState } from 'react';
 import { useEntrance } from '../motion/Entrance.tsx';
 import { settle } from '../motion/springs.ts';
-import { PlateSide } from './Food.tsx';
+import { Cloche, PlateSide } from './Food.tsx';
 import css from './Kitchen.module.css';
 import { C } from './palette.ts';
 
@@ -79,10 +79,7 @@ export function PassPlate({ filled, fresh }: { filled: boolean; fresh: boolean }
           <PlateSide hot />
           {!early && fresh && (
             <g className={css.cover}>
-              <path d="M-74-14c0-46 32-76 74-76s74 30 74 76z" fill={C.steelDeep} />
-              <path d="M-54-24c4-26 18-44 38-52" stroke={C.white} strokeWidth="8" strokeLinecap="round" fill="none" />
-              <rect x="-82" y="-19" width="164" height="10" rx="5" fill={C.steel} />
-              <circle cy="-97" r="9" fill={C.steel} />
+              <Cloche />
             </g>
           )}
         </g>

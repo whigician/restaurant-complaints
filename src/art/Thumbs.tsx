@@ -6,9 +6,17 @@ import { C } from './palette.ts';
 const THUMBS: Record<SlideId, ReactNode> = {
   cover: (
     <>
-      <path d="M8 27a13 13 0 1 1 7 3c-3 2-7 2.5-11 2 2-1.5 3.5-3 4-5z" fill={C.white} />
-      <circle cx="18" cy="17" r="6.5" fill={C.butterDeep} />
-      <circle cx="19" cy="16" r="3" fill={C.tomato} />
+      <path d="M3 30c0-6 3-8.5 8-8.500s8 2.5 8 8.500z" fill={C.ink} />
+      <path d="M8.5 21.500h5L11 25z" fill={C.white} />
+      <path d="M16.5 30c0-5.5 2.5-8 7.5-8s7.5 2.5 7.5 8z" fill="#3F62D4" />
+      <circle cx="25" cy="7.5" r="4" fill="#8C2F42" />
+      <circle cx="24" cy="16" r="6.5" fill="#8C2F42" />
+      <path d="M18.7 16.500c0-3 2.3-4.5 5-4.500s4.8 1.5 4.8 4.5-2 5.5-4.8 5.5-5-2.5-5-5.500z" fill="#F6BF9A" />
+      <path d="M17.8 14.500c2-4 9.5-4.5 12.3-.5l-.6 1.500c-2.7-3-8.5-2.7-11 .5z" fill={C.butter} />
+      <path d="M5.6 14c0-3.5 2.2-5.5 5.4-5.500s5.4 2 5.4 5.5-1.9 7-5.4 7-5.4-3.5-5.4-7z" fill="#C77F55" />
+      <path d="M5.3 13.500C4 8 8 5 11.5 5.500c4-.8 7 1.5 6.5 4.5-3.5-.5-8-1.5-10.5 3.500z" fill="#33202E" />
+      <path d="M8 17.200c1.5.8 2.7.3 3.7-.6 1 .9 2.3 1.4 3.8.6-.7 1.7-2.7 1.7-3.8.8-1 .9-3 .9-3.7-.8z" fill="#33202E" />
+      <rect y="29" width="34" height="5" fill={C.white} />
     </>
   ),
   'warm-up': (

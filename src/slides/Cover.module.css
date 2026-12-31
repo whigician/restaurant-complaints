@@ -1,6 +1,4 @@
 .cover {
-  /* The edge of the round tablecloth. The plate takes up the middle of it. */
-  --table: min(60cqw, 112cqh);
   position: relative;
   display: grid;
   grid-template-columns: 46.4cqw;
@@ -16,7 +14,8 @@
   flex-direction: column;
   align-items: flex-start;
   gap: clamp(0.75rem, 3.2cqh, 1.75rem);
-  padding: 1.5rem 0 1.5rem clamp(1.75rem, 5cqw, 4.5rem);
+  /* Everything is written on the wall, above the floor. */
+  padding: 1.5rem 0 max(1.5rem, 13cqh) clamp(1.75rem, 5cqw, 4.5rem);
 }
 
 .course {
@@ -25,8 +24,12 @@
   line-height: 1.4;
 }
 
+.unit {
+  display: block;
+}
+
 .title {
-  font-size: clamp(2.5rem, min(7.9cqw, 15cqh), 7rem);
+  font-size: clamp(2.5rem, min(7.35cqw, 15cqh), 7rem);
   font-weight: 900;
   line-height: 0.88;
   letter-spacing: -0.025em;
@@ -47,81 +50,118 @@
   line-height: 1.42;
 }
 
-/* The cloth may run off the edge of the slide; the plate and the cutlery never do. */
-.table {
+/* The part of the slide that belongs to the picture. The wall and the floor run past it. */
+.scene {
   position: absolute;
-  top: calc(50cqh - var(--table) / 2);
-  left: 46.6cqw;
-  width: var(--table);
-  aspect-ratio: 1;
-  perspective: 75rem;
+  inset: 0 0 0 44cqw;
+  container: scene / size;
 }
 
-.plate {
+.art {
+  --width: min(97cqw, 80cqh);
   position: absolute;
-  inset: 20% 19% 17% 18%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  border-radius: 50%;
+  right: max(0px, (100cqw - var(--width)) * 0.42);
+  bottom: 0;
+  width: var(--width);
+  aspect-ratio: 4 / 5;
 }
 
-.plate:focus-visible {
-  outline-color: #2b1433;
-  outline-offset: 6px;
+/* It grows out of the end of its tail. Where the picture is small, it reaches out over the waiter. */
+.pop {
+  --inset: calc(var(--width) * 0.025);
+  /* The two people are always in the same place in the picture, wherever the bubble ends. */
+  --to-customer: calc(var(--width) * 0.19 - var(--inset));
+  --to-waiter: calc(var(--width) * 0.505 - var(--inset));
+  position: absolute;
+  right: var(--inset);
+  bottom: 84%;
+  width: max(57%, min(21rem, 95%));
+  transform-origin: calc(100% - var(--to-customer) - 2rem) 118%;
 }
 
-/* Sits on the rim, and stays in sight where the plate is taller than the screen. */
-.chip {
-  position: sticky;
-  bottom: 1rem;
-  flex: none;
-  max-width: min(80cqw, 21rem);
-  margin-bottom: -3%;
-  background: #2b1433;
-  color: #fff;
-  box-shadow: 0 4px 0 rgb(63 136 176 / 0.55);
-  transition:
-    background-color 0.2s,
-    color 0.2s;
-  --marker: #fff;
-}
-
-.chipText {
+.bubble {
+  --paper: var(--bubble-ask);
+  --edge: #8ccbe4;
+  --marker: #ffd45e;
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  min-height: 3rem;
-  padding: 0.625rem 1.25rem 0.625rem 1rem;
-  font-weight: 600;
-  line-height: 1.25;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 4.75rem;
+  padding: 0.75rem 1.25rem 0.75rem 1.1rem;
+  border-radius: var(--radius-l);
+  background: var(--paper);
+  color: var(--on-bubble);
+  font: 650 clamp(1.0625rem, calc(var(--width) * 0.034), 1.5rem) / 1.2 var(--font-display);
   text-align: left;
+  text-wrap: balance;
+  box-shadow: 0 5px 0 var(--edge);
+  animation: speak-first 0.4s var(--ease-spring);
+  transition:
+    background-color 0.2s,
+    translate 0.4s var(--ease-spring),
+    box-shadow 0.4s var(--ease-spring);
 }
 
-.chip svg {
-  width: 1.375rem;
-  height: 1.375rem;
+.bubble[data-who='waiter'] {
+  --paper: var(--bubble-help);
+  --edge: #eeb42a;
+  --marker: #fff;
+  animation-name: speak-second;
 }
 
-.plate:hover .chip {
-  background: #45284f;
+.bubble:hover {
+  translate: 0 -2px;
+  box-shadow: 0 7px 0 var(--edge);
 }
 
-.plate[data-talking] .chip {
-  background: #ffd45e;
-  color: #2b1433;
+.bubble:active {
+  translate: 0 3px;
+  box-shadow: 0 2px 0 var(--edge);
+  transition-duration: 0.07s;
+}
+
+.bubble > svg:first-child {
+  flex: none;
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+/* Down to the customer, or to the left where the waiter stands. */
+.tail {
+  position: absolute;
+  top: calc(100% - 1px);
+  right: var(--to-customer);
+  width: 2.25rem;
+  height: 1.9rem;
+  fill: var(--paper);
+  filter: drop-shadow(0 4px 0 var(--edge));
+}
+
+.bubble[data-who='waiter'] .tail {
+  right: var(--to-waiter);
+}
+
+@keyframes speak-first {
+  from {
+    transform: scale(0.96) rotate(1deg);
+  }
+}
+@keyframes speak-second {
+  from {
+    transform: scale(0.94) rotate(-1.6deg);
+  }
 }
 
 @container stage (aspect-ratio < 1) {
   .cover {
-    --table: max(min(88cqw, 20rem), 56cqh);
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    justify-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .words {
-    width: 100%;
     gap: clamp(0.75rem, 2.2cqh, 1.75rem);
     padding: clamp(1.25rem, 5cqh, 4rem) clamp(1.5rem, 7cqw, 4.5rem) 0;
   }
@@ -134,9 +174,93 @@
     font-size: clamp(1.125rem, 3cqw, 1.625rem);
   }
 
-  .table {
+  .scene {
     position: relative;
     inset: auto;
-    margin: 1.8cqh 0 calc(var(--table) * -0.15);
+    flex: 1 0 19rem;
+  }
+
+  /* Down to the table top. The rest lies below the edge of the slide. */
+  .art {
+    --width: min(100cqw, (100cqh - 1rem) * 1.04);
+    --cat: translate(44px, -88px);
+    top: 1rem;
+    right: calc(50cqw - var(--width) / 2);
+    bottom: auto;
+  }
+}
+
+/* On a phone the bubble may be wider than the picture. */
+@container stage (aspect-ratio < 1) and (width < 32rem) {
+  .pop {
+    --inset: calc(1rem - (100cqw - var(--width)) / 2);
+    width: min(21rem, 100cqw - 2rem);
+  }
+}
+
+/* A phone with the bars of its browser in the way. The unit is in the top bar as well. */
+@container stage (aspect-ratio < 1) and (height < 37rem) {
+  .words {
+    gap: 0.6rem;
+    padding-top: 0.9rem;
+  }
+
+  .unit {
+    display: none;
+  }
+
+  .title {
+    font-size: 2.75rem;
+  }
+
+  .intro {
+    font-size: 1.0625rem;
+    line-height: 1.35;
+  }
+
+  .scene {
+    flex-basis: 16rem;
+  }
+
+  .bubble {
+    min-height: 3.5rem;
+    padding-block: 0.5rem;
+  }
+}
+
+/* A phone on its side: the people, not their shoes. */
+@container stage (height < 26rem) and (aspect-ratio > 1) {
+  .words {
+    gap: 0.7rem;
+    padding-block: 1rem;
+  }
+
+  .art {
+    --width: min(96cqw, 106cqh);
+    --cat: translate(44px, -88px);
+    top: 0.5rem;
+    bottom: auto;
+  }
+
+  .pop {
+    width: min(21rem, 96cqw);
+  }
+
+  .bubble {
+    min-height: 3.5rem;
+    padding-block: 0.5rem;
+    font-size: 1rem;
+  }
+}
+
+@container stage (height < 19rem) and (aspect-ratio > 1) {
+  .course {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    animation: none;
   }
 }

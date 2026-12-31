@@ -35,6 +35,14 @@ describe('the reader', () => {
   });
 });
 
+describe('the first slide', () => {
+  it('shows how the story ends right away with reduced motion, and lets the customer speak', async () => {
+    const user = open(1);
+    await user.click(await screen.findByRole('button', { name: /^Listen: Excuse me/ }));
+    expect(screen.getByRole('button', { name: /^Stop: Excuse me/ })).toBeInTheDocument();
+  });
+});
+
 describe('matching', () => {
   it('explains a wrong reply, accepts the right one, and moves on', async () => {
     const user = open(2);

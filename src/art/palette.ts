@@ -27,21 +27,8 @@ export const C = {
   tomatoDeep: '#B92E18',
   blush: '#F9C7C2',
   coral: '#FF9E8C',
-  coralDeep: '#EE7C69',
 
   pasta: '#F4BC48',
   pastaLight: '#FFD876',
   pastaDeep: '#D99A33',
-
-  waiterSkin: '#C98659',
-  waiterSkinDeep: '#AE6C42',
-  waiterHair: '#33202E',
-  customerSkin: '#F3BC95',
-  customerSkinDeep: '#DF9C73',
-  customerHair: '#7B2D3F',
-  customerHairDeep: '#5E1F30',
-  chefSkin: '#8C5636',
-  chefSkinDeep: '#6E4028',
-  knit: '#3D5FCF',
-  knitDeep: '#2C48A8',
 } as const;

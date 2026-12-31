@@ -9,6 +9,10 @@
   overflow: hidden auto;
 }
 
+.finish[data-tone='butter'] {
+  --tile: #d93d25;
+}
+
 /* The last cloth comes up from the table. */
 .finish[open] {
   animation: serve 0.75s cubic-bezier(0.6, 0, 0.2, 1);
@@ -17,10 +21,10 @@
 .layout {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: 54vw minmax(0, 1fr);
   align-items: center;
   min-height: 100%;
-  /* The round cloth may be larger than the screen. That is no reason to scroll. */
+  /* The wall and the floor run past the screen. That is no reason to scroll. */
   overflow: clip;
 }
 
@@ -38,26 +42,35 @@
   color: var(--ink);
 }
 
-.table {
+.room {
+  --width: min(80dvh, 47vw);
+  /* The cat has to sit closer, or it would not be in the picture. */
+  --cat: translate(50px, 4px);
   position: relative;
-  justify-self: end;
-  width: min(58vw, 116dvh);
-  margin: -12dvh 3vw -12dvh 0;
+  align-self: end;
+  width: var(--width);
+  aspect-ratio: 4 / 5;
+  margin-left: calc((54vw - var(--width)) * 0.1);
 }
 
-.table > svg:first-child {
-  display: block;
-  width: 100%;
-  overflow: visible;
+/* The middle of the plate. */
+.dish {
+  position: absolute;
+  top: 66%;
+  left: 60.6%;
 }
 
 .roll {
   transform-origin: 50% 0;
 }
 
+/* On the wall, above the floor. Where the screen is too low for that, in front of it. */
 .words {
-  max-width: 35rem;
-  padding: clamp(0.5rem, 2.6dvh, 2rem) clamp(1.5rem, 5vw, 5rem) clamp(0.75rem, 2.6dvh, 2rem) 0;
+  position: relative;
+  z-index: 1;
+  max-width: 41rem;
+  padding: clamp(0.5rem, 2.6dvh, 2rem) clamp(1.5rem, 2.5vw, 3rem) clamp(0.75rem, (100dvh - 44rem) * 0.36, 5.5rem)
+    clamp(1.5rem, 3.6vw, 5rem);
 }
 
 .words h2 {
@@ -158,7 +171,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 0.875rem;
+  gap: 0.5rem 0.25rem;
   margin-top: clamp(1.5rem, 4.4dvh, 2.25rem);
 }
 
@@ -167,7 +180,7 @@
   align-items: center;
   gap: 0.625rem;
   min-height: 3.625rem;
-  padding: 0 1.75rem;
+  padding: 0 1.45rem;
   border-radius: 999px;
   background: var(--brand);
   color: #fff;
@@ -229,19 +242,27 @@
 
 @media (max-aspect-ratio: 1/1) {
   .layout {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
+    grid-template: auto 1fr / minmax(0, 1fr);
   }
-  .table {
+  /* Down to the table. The words lie on top of the rest, like a menu. */
+  .room {
+    --width: min(100vw, 44dvh);
+    --cat: translate(44px, -88px);
+    align-self: start;
     justify-self: center;
-    width: min(100vw, 46dvh);
-    margin: -4.5dvh 0 2dvh;
+    aspect-ratio: auto;
+    height: calc(var(--width) * 0.99);
+    margin: 0;
+  }
+  .dish {
+    top: 88%;
   }
   .words {
-    justify-self: center;
-    width: 100%;
-    max-width: 37.5rem;
-    padding: 0 1.5rem 2.25rem;
+    align-self: stretch;
+    max-width: none;
+    padding: 1.75rem max(1.5rem, (100vw - 34rem) / 2) 2.25rem;
+    border-radius: 1.75rem 1.75rem 0 0;
+    background: var(--field-pale);
   }
   .bill {
     max-width: none;

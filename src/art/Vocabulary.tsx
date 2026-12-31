@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Voice } from '../lib/voice.ts';
-import { PlateSide, Steam } from './Food.tsx';
+import { Cloche, PlateSide, Steam } from './Food.tsx';
 import { C } from './palette.ts';
 import { Chef } from './people/Chef.tsx';
-import { Person, type Look } from './people/Person.tsx';
+import { Hand } from './people/Hand.tsx';
+import { PATIENCE_LOOK } from './people/looks/patience.tsx';
+import { WAITER_LOOK } from './people/looks/waiter.tsx';
+import { Person } from './people/Person.tsx';
 import type { Stance } from './people/poses.ts';
 import { REST } from './people/rig.ts';
 import css from './Vocabulary.module.css';
@@ -58,10 +61,7 @@ function Dish() {
           <PlateSide hot />
         </g>
         <g className={css.cloche}>
-          <path d="M-74-14c0-46 32-76 74-76s74 30 74 76z" fill={C.steelDeep} />
-          <path d="M-54-24c4-26 18-44 38-52" stroke={C.white} strokeWidth="8" strokeLinecap="round" fill="none" />
-          <rect x="-82" y="-19" width="164" height="10" rx="5" fill={C.steel} />
-          <circle cy="-97" r="9" fill={C.steel} />
+          <Cloche />
         </g>
       </g>
     </Tile>
@@ -127,35 +127,13 @@ function ChefAtWork({ lively, voice }: PictureProps) {
   return (
     <Tile bg={C.tomato} ground={C.tomatoDeep}>
       <circle cx="110" cy="92" r="66" fill={C.coral} />
-      <g transform="translate(106 180) scale(.77)">
+      <path d="M47 236h124v400H47z" fill={C.white} />
+      <g transform="translate(108 198) scale(.64)">
         <Chef stance={lively ? 'kiss' : 'proud'} voice={voice} />
       </g>
     </Tile>
   );
 }
-
-const WAITING_WOMAN: Look = {
-  dir: 1,
-  neck: [2, -86],
-  face: 'translate(-9 -120)',
-  skin: '#E2A67A',
-  skinLine: '#C98A62',
-  arm: { shoulder: [54, -30], sleeve: C.teal, edge: C.tealDeep, cuff: 0.9 },
-  behind: (
-    <path
-      d="M-44-128c0-36 20-52 46-52s46 16 46 52c0 22 12 30 14 46-20 16-100 16-120 0 2-16 14-24 14-46z"
-      fill={C.butter}
-    />
-  ),
-  torso: (
-    <>
-      <path d="M-74 60v-104c0-32 24-46 54-50h36c30 4 54 18 54 50V60z" fill={C.teal} />
-      <path d="M-12-104h28v24c-6 10-22 10-28 0z" fill="#C98A62" />
-    </>
-  ),
-  head: <path d="M-30-124c0-22 14-34 32-34s32 12 32 34v8c0 22-14 34-32 34s-32-12-32-34z" fill="#E2A67A" />,
-  hair: <path d="M-34-128c4-26 18-36 36-36s34 12 36 36c-10-14-22-18-36-18s-26 4-36 18z" fill={C.butterDeep} />,
-};
 
 /** Nothing on earth will hurry her. */
 const SERENE: Stance = {
@@ -184,8 +162,8 @@ function Patience() {
         <path className={css.hour} d="M0 0V-13" stroke={C.ink} strokeWidth="5" strokeLinecap="round" />
         <path className={css.minute} d="M0 4V-18" stroke={C.tomato} strokeWidth="3" strokeLinecap="round" />
       </g>
-      <g transform="translate(92 144) scale(.78)">
-        <Person look={WAITING_WOMAN} stance={SERENE} />
+      <g transform="translate(92 154) scale(.68)">
+        <Person look={PATIENCE_LOOK} stance={SERENE} />
       </g>
       <path d="M-300 148h820v400h-820z" fill={C.icePale} />
       <path d="M-300 148h820v6h-820z" fill={C.white} />
@@ -198,13 +176,12 @@ function Offer() {
     <Tile bg={C.butter} ground={C.butterDeep}>
       <circle className={css.breathe} cx="128" cy="78" r="58" fill={C.butterPale} />
       <g className={css.give}>
-        <path d="M-242 256L62 124" stroke={C.steel} strokeWidth="46" strokeLinecap="round" />
-        <path d="M-242 254L62 122" stroke={C.white} strokeWidth="38" strokeLinecap="round" />
-        <path d="M66 98l22 40" stroke={C.ink} strokeWidth="9" strokeLinecap="round" />
-        <path
-          d="M78 104c14-10 36-8 52-10 8 0 8 10 0 11l-16 2 40-6c9-1 10 11 1 12l-38 6 30-2c8 0 8 10 0 11l-30 4c-10 10-28 10-36 2z"
-          fill={C.waiterSkin}
-        />
+        <path d="M-242 262L60 131" stroke="#CBDCE8" strokeWidth="50" strokeLinecap="round" />
+        <path d="M-242 256L60 125" stroke={C.white} strokeWidth="40" strokeLinecap="round" />
+        <g transform="translate(76 116) rotate(-13) scale(1.75)">
+          <Hand shape="flat" skin={WAITER_LOOK.skin} shade={WAITER_LOOK.skinShade} line={WAITER_LOOK.skinLine} />
+        </g>
+        <path d="M58 100l22 46" stroke="#E3EDF4" strokeWidth="15" strokeLinecap="round" />
         <ellipse cx="134" cy="94" rx="54" ry="8" fill={C.steelDeep} />
         <ellipse cx="134" cy="90" rx="54" ry="8" fill={C.white} />
         <path d="M108 86l6-34h42l6 34c-10 6-44 6-54 0z" fill={C.tomato} />

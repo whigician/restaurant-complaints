@@ -22,6 +22,9 @@ const CUSTOMER_DOES: Record<OrderState, CustomerStance> = {
   right: 'happy',
 };
 
+/** High enough for the chef's hat and the customer's hair. */
+const FRAME = '-126 -286 252 286';
+
 interface CrewProps {
   order: OrderState;
   /** The finished sentence while it is read out: the customer says it, and the chef listens. */
@@ -34,10 +37,10 @@ export function Crew({ order, voice }: CrewProps) {
   const right = useEntrance(0.07, 0.85);
   return (
     <div className={css.crew} aria-hidden="true">
-      <svg viewBox="-104 -236 208 236">
+      <svg viewBox={FRAME}>
         <Chef stance={voice ? 'proud' : CHEF_DOES[order]} enter={left(4)} listening={voice !== null} />
       </svg>
-      <svg viewBox="-104 -236 208 236">
+      <svg viewBox={FRAME}>
         <Customer stance={voice ? 'explaining' : CUSTOMER_DOES[order]} enter={right(5)} voice={voice} />
       </svg>
     </div>

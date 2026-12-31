@@ -42,7 +42,7 @@ While you draw, the exercise under the drawing does not react and the slide does
 
 | Slide                        | What to do                                                                                               | It is finished when                    |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| **1. Restaurant Complaints** | Press the plate to hear the customer. Then press **Start the lesson**                                    | There is nothing to finish             |
+| **1. Restaurant Complaints** | Watch the waiter serve. Press the bubble to hear the talk, then **Start the lesson**                     | There is nothing to finish             |
 | **2. Warm-up**               | Read the complaint and choose the best reply. There are two parts: “Five complaints” and “One long talk” | Both parts are done                    |
 | **3. Watch the video**       | Watch, and follow the script. Press a line in the script to hear it again                                | The conversation has played to the end |
 | **4. Do the quiz**           | Press **Start the quiz**. The video stops seven times, and a question prints beside it                   | All seven questions are answered       |

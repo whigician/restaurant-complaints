@@ -1,4 +1,5 @@
 import { Spring } from '../../motion/spring.ts';
+import type { Curve, Point } from './limb.ts';
 
 /**
  * The people in this lesson are puppets. A pose is a set of numbers, one for every joint;
@@ -32,6 +33,10 @@ export interface Pose {
   farX: number;
   farY: number;
   farTurn: number;
+  /** What they carry is on the near hand (0), or between both hands (1). */
+  both: number;
+  /** Whether it stands on the fingertips (0) or lies on the palm (1). */
+  palm: number;
   /** Mouth, driven by the voice: how far open and how wide. */
   open: number;
   wide: number;
@@ -60,6 +65,8 @@ export const REST: Pose = {
   farX: -60,
   farY: -4,
   farTurn: 0,
+  both: 0,
+  palm: 1,
   open: 0,
   wide: 17,
   sway: 0,
@@ -91,6 +98,8 @@ const FEEL: Record<Joint, readonly [stiffness: number, damping: number]> = {
   farX: HAND,
   farY: HAND,
   farTurn: HAND,
+  both: HAND,
+  palm: HAND,
   open: MOUTH,
   wide: MOUTH,
   sway: [70, 5],
@@ -125,6 +134,25 @@ export class Rig {
     this.springs[joint].speed += speed;
   }
 
+  /**
+   * He has turned past the front: his near side is now the far one. Every joint goes on from the same
+   * place on the screen, at the same speed, so nobody sees the change.
+   */
+  mirror(): void {
+    const { lean, tilt, sway, turn, lookX, nearX, nearY, nearTurn, farX, farY, farTurn } = this.springs;
+    for (const spring of [lean, tilt, sway, lookX, nearX, nearTurn, farX, farTurn]) spring.mirror();
+    turn.mirror(REST.turn);
+    Object.assign(this.springs, {
+      nearX: farX,
+      nearY: farY,
+      nearTurn: farTurn,
+      farX: nearX,
+      farY: nearY,
+      farTurn: nearTurn,
+    });
+    for (const joint of JOINTS) this.at[joint] = this.springs[joint].value;
+  }
+
   /** Skip the journey. Used when somebody prefers less motion. */
   jump(target: Pose): void {
     for (const joint of JOINTS) {
@@ -148,20 +176,15 @@ const MOUTHS: Record<string, readonly [open: number, wide: number]> = {
 
 export const mouthShape = (letter: string) => MOUTHS[letter] ?? MOUTHS['X']!;
 
-interface Point {
-  x: number;
-  y: number;
-}
-
 /** From shoulder to fingertips. */
-const ARM = 120;
+const ARM = 124;
 
 /**
  * An arm as one soft curve. The nearer the hand, the further the elbow has to go: down when the
  * hand is out to the side, and outwards when it is in front of the body. There is no angle at
  * which it jumps, so a hand may cross from anywhere to anywhere.
  */
-export function armPath(shoulder: Point, hand: Point, side: 1 | -1): string {
+export function armCurve(shoulder: Point, hand: Point, side: 1 | -1): Curve {
   const reach = Math.min(Math.hypot(hand.x - shoulder.x, hand.y - shoulder.y), ARM);
   const slack = Math.sqrt(ARM ** 2 - reach ** 2) / 2;
   const outside = Math.min(Math.max((side * (hand.x - shoulder.x) + 42) / 60, 0), 1);
@@ -171,14 +194,14 @@ export function armPath(shoulder: Point, hand: Point, side: 1 | -1): string {
     y: (shoulder.y + hand.y) / 2 + Math.sin(angle) * slack,
   };
   const bend = (key: 'x' | 'y') => (8 * elbow[key] - shoulder[key] - hand[key]) / 6;
-  const soft = (from: Point, key: 'x' | 'y') => (bend(key) * 0.86 + from[key] * 0.14).toFixed(1);
-  return `M${shoulder.x.toFixed(1)} ${shoulder.y.toFixed(1)}C${soft(shoulder, 'x')} ${soft(shoulder, 'y')} ${soft(hand, 'x')} ${soft(hand, 'y')} ${hand.x.toFixed(1)} ${hand.y.toFixed(1)}`;
+  const soft = (from: Point): Point => ({ x: bend('x') * 0.86 + from.x * 0.14, y: bend('y') * 0.86 + from.y * 0.14 });
+  return [shoulder, soft(shoulder), soft(hand), hand];
 }
 
 /** The outline of a mouth around (0, 0), and the lowest point of each lip for teeth and tongue. */
 export function mouthPath({ open, wide, smile, grin }: Pick<Pose, 'open' | 'wide' | 'smile' | 'grin'>) {
   const gape = Math.max(open, 0) + Math.max(grin, 0) * 0.42;
-  const half = (wide + Math.max(smile, 0) * 3.5 + Math.max(grin, 0) * 3) / 2;
+  const half = Math.max((wide + Math.max(smile, 0) * 3.5 + Math.max(grin, 0) * 3) / 2, 2);
   const corner = -smile * 2.8;
   const upper = smile * 3 - gape * 3;
   const lower = smile * 3 + gape * 13.5;

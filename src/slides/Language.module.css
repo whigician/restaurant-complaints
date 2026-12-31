@@ -80,8 +80,9 @@
   background: var(--wall);
 }
 
+/* The tablecloth is cut off at the sides. A high bun may stick out at the top. */
 .picture {
-  overflow: hidden;
+  clip-path: inset(-1.5rem 0 0);
   flex: 1 1 0;
   min-height: 0;
   margin-top: 0.75rem;

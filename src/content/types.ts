@@ -95,7 +95,7 @@ export interface VideoClip {
   /** Where the conversation starts and ends inside the full video, in seconds. */
   start: number;
   end: number;
-  /** Audio-only version of the clip, cut to the same timing. */
+  /** The same talk in our own voices, for the cartoon. */
   audio: string;
   lines: TimedLine[];
   questions: Question[];

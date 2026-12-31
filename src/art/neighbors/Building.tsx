@@ -1,29 +1,13 @@
+import { Cat } from '../animals/Cat.tsx';
 import { C } from '../palette.ts';
+import { BUILDING_SPOTS, type Trouble } from './spots.ts';
 import { Frame } from './Frame.tsx';
 import { Garage } from './Garage.tsx';
-import css from './Neighbors.module.css';
 import { DogRoom, LaundryRoom, MusicRoom, SmellRoom } from './Rooms.tsx';
 import { Sky } from './Sky.tsx';
-import { BUILDING_SPOTS, type Trouble } from './spots.ts';
-import { wall, wallDeep } from './walls.ts';
-
-function Note({ x, y, s = 1, delay = 0 }: { x: number; y: number; s?: number; delay?: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <g className={css.float} style={{ animationDelay: `${delay}s` }}>
-        <ellipse cx="0" cy="16" rx="8" ry="6.5" transform="rotate(-18 0 16)" fill={C.white} />
-        <path
-          d="M7 14V-14c6 6 14 4 14 14"
-          fill="none"
-          stroke={C.white}
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </g>
-    </g>
-  );
-}
+import { Note } from './things.tsx';
+import { wall, wallDeep } from './wall.ts';
+import css from './Neighbors.module.css';
 
 function Tick({ x, y }: { x: number; y: number }) {
   return (
@@ -79,7 +63,7 @@ interface BuildingProps {
   fuss: number;
 }
 
-/** Part one: five neighbors, five problems. Each window calms down when its complaint is answered. */
+/** The house of the warm-up: the same five windows, before and after each reply. */
 export function Building({ solved, active, fuss }: BuildingProps) {
   const spot = BUILDING_SPOTS;
   const is = (id: Trouble) => solved.has(id);
@@ -88,6 +72,9 @@ export function Building({ solved, active, fuss }: BuildingProps) {
     <svg viewBox="0 0 490 640" aria-hidden="true" className={css.building}>
       <Sky w={490} calm={solved.size === 5} />
       <Facade />
+      <g transform="translate(236 57) scale(.36)">
+        <Cat look={[0.9, -0.6]} poke={fuss} />
+      </g>
       <Frame
         {...view('music')}
         order={0}
@@ -114,7 +101,7 @@ export function Building({ solved, active, fuss }: BuildingProps) {
           />
         }
       >
-        {(calm) => <DogRoom calm={calm} />}
+        {(calm) => <DogRoom calm={calm} fuss={active === 'dog' ? fuss : 0} />}
       </Frame>
       <Frame
         {...view('smell')}

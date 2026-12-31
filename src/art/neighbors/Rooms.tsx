@@ -1,25 +1,59 @@
+import { useReducedMotion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { BarkingDog, SleepingDog } from '../animals/Dog.tsx';
 import { C } from '../palette.ts';
+import { HER_LOOK, HIS_LOOK } from '../people/looks/friends.tsx';
+import { WILSON_LOOK } from '../people/looks/wilson.tsx';
+import { Person } from '../people/Person.tsx';
+import type { Stance } from '../people/poses.ts';
+import { REST } from '../people/rig.ts';
+import { Clock, ShakeLines, WashingMachine } from './things.tsx';
 import css from './Neighbors.module.css';
 
-/** What is behind each window, before and after the reply that solves it. */
+/** What is behind each window: the trouble, and the same room once it is quiet. */
 
-export function MusicRoom({ calm }: { calm: boolean }) {
-  if (calm) {
-    return (
-      <g>
-        <rect width="150" height="118" fill="#46589E" />
-        <path d="M112 118V52" stroke={C.ink} strokeWidth="4" />
-        <path d="M96 54l8-24h18l8 24z" fill={C.butter} />
-        <path d="M84 118l14-62h30l16 62z" fill={C.butter} opacity=".22" />
-        <circle cx="34" cy="62" r="12" fill="#C98659" />
-        <path d="M22 60c0-16 24-16 24 0-6-5-18-5-24 0z" fill={C.ink} />
-        <circle cx="66" cy="64" r="12" fill={C.customerSkin} />
-        <path d="M54 66c-3-20 26-20 24 2-2-8-18-10-24-2z" fill={C.tomatoDeep} />
-        <path d="M18 100c0-34 32-34 32 0zM50 100c0-32 32-32 32 0z" fill={C.butterDeep} />
-        <path d="M8 118V90a8 8 0 0 1 16 0v4h52v-4a8 8 0 0 1 16 0v28z" fill={C.tomato} />
-      </g>
-    );
-  }
+const NIGHT = '#46589E';
+
+/** One arm up, then the other. */
+const dance = (side: 'near' | 'far'): Stance => {
+  const other = side === 'near' ? 'far' : 'near';
+  const sign = side === 'near' ? 1 : -1;
+  return {
+    pose: {
+      ...REST,
+      lean: -7 * sign,
+      tilt: -8 * sign,
+      rise: -10,
+      turn: 0.1,
+      smile: 1,
+      grin: 0.8,
+      brows: 0.9,
+      eyes: side === 'near' ? 1 : 0.1,
+      ...({ [`${side}X`]: 72 * sign, [`${side}Y`]: -146, [`${side}Turn`]: 14 * sign } as object),
+      ...({ [`${other}X`]: -84 * sign, [`${other}Y`]: -50, [`${other}Turn`]: -34 * sign } as object),
+    },
+    near: 'open',
+    far: 'open',
+  };
+};
+const DANCE = [dance('near'), dance('far')] as const;
+
+const COZY: Stance = { pose: { ...REST, eyes: 0.1, smile: 0.9, tilt: 7, nearX: 70, nearY: 40, farX: -70, farY: 40 } };
+
+/** Switches on every beat of the music. */
+function useBeat(milliseconds: number) {
+  const still = useReducedMotion();
+  const [beat, setBeat] = useState(0);
+  useEffect(() => {
+    if (still) return;
+    const clock = setInterval(() => setBeat((now) => 1 - now), milliseconds);
+    return () => clearInterval(clock);
+  }, [milliseconds, still]);
+  return beat as 0 | 1;
+}
+
+function Party() {
+  const beat = useBeat(460);
   return (
     <g>
       <rect width="150" height="118" fill="#5B2E91" />
@@ -28,93 +62,80 @@ export function MusicRoom({ calm }: { calm: boolean }) {
         <path d="M75 0l-8 118h42z" fill={C.coral} opacity=".5" />
         <path d="M75 0l54 118h40z" fill={C.ice} opacity=".45" />
       </g>
-      <path d="M75 0v10" stroke={C.white} strokeWidth="3" />
-      <circle cx="75" cy="22" r="13" fill={C.white} />
+      <g className={css.thump}>
+        <rect x="3" y="40" width="34" height="80" rx="6" fill={C.ink} />
+        <circle cx="20" cy="60" r="8.5" fill={C.coral} />
+        <circle cx="20" cy="92" r="13" fill={C.coral} />
+        <circle cx="20" cy="92" r="5.5" fill={C.ink} />
+      </g>
+      <g transform="translate(64 128) scale(.43)">
+        <Person look={HIS_LOOK} stance={DANCE[beat]} />
+      </g>
+      <g transform="translate(116 132) scale(.41)">
+        <Person look={HER_LOOK} stance={DANCE[beat]} facing="left" />
+      </g>
+      <path d="M90 0v8" stroke={C.white} strokeWidth="2.5" />
+      <circle cx="90" cy="16" r="9.5" fill={C.white} />
       <path
-        d="M62 22h26M75 9v26M65 14c6 5 14 5 20 0M65 30c6-5 14-5 20 0"
+        d="M80.5 16h19M90 6.5v19M82.5 10.5c5 3.5 10 3.5 15 0M82.5 21.5c5-3.5 10-3.5 15 0"
         stroke={C.steelDeep}
-        strokeWidth="2"
+        strokeWidth="1.6"
         fill="none"
       />
-      <g className={css.dance}>
-        <circle cx="68" cy="62" r="12" fill="#C98659" />
-        <path d="M56 60c0-17 24-17 24 0-6-5-18-5-24 0z" fill={C.ink} />
-        <path d="M52 118V92c0-20 32-20 32 0v26z" fill={C.butter} />
-        <path d="M55 88L42 66M81 88l12-24" stroke={C.butter} strokeWidth="9" strokeLinecap="round" />
-      </g>
-      <g className={css.dance} style={{ animationDelay: '-.25s' }}>
-        <circle cx="114" cy="68" r="12" fill={C.customerSkin} />
-        <path d="M101 72c-4-22 28-22 26 2-2-9-19-11-26-2z" fill={C.tomatoDeep} />
-        <path d="M98 118V98c0-20 32-20 32 0v20z" fill={C.ice} />
-        <path d="M101 94L92 74M127 94l12-18" stroke={C.ice} strokeWidth="9" strokeLinecap="round" />
-      </g>
-      <g className={css.thump}>
-        <rect x="6" y="46" width="36" height="72" rx="6" fill={C.ink} />
-        <circle cx="24" cy="66" r="9" fill={C.coral} />
-        <circle cx="24" cy="94" r="14" fill={C.coral} />
-        <circle cx="24" cy="94" r="6" fill={C.ink} />
-      </g>
     </g>
   );
 }
 
-const fur = '#B8693D';
-const furDeep = '#8A4727';
+export function MusicRoom({ calm }: { calm: boolean }) {
+  if (!calm) return <Party />;
+  return (
+    <g>
+      <rect width="150" height="118" fill={NIGHT} />
+      <path d="M128 118V44" stroke={C.ink} strokeWidth="4" />
+      <path d="M112 46l8-24h18l8 24z" fill={C.butter} />
+      <path d="M100 118l14-70h30l16 70z" fill={C.butter} opacity=".2" />
+      <g transform="translate(44 124) scale(.42)">
+        <Person look={HIS_LOOK} stance={COZY} />
+      </g>
+      <g transform="translate(92 124) scale(.4)">
+        <Person look={HER_LOOK} stance={COZY} facing="left" />
+      </g>
+      <path d="M2 118V86a9 9 0 0 1 18 0v8h96v-8a9 9 0 0 1 18 0v32z" fill={C.tomato} />
+      <path d="M20 94h96v7H20z" fill={C.tomatoDeep} />
+    </g>
+  );
+}
 
-export function DogRoom({ calm }: { calm: boolean }) {
-  if (calm) {
+export function DogRoom({ calm, fuss }: { calm: boolean; fuss: number }) {
+  if (!calm) {
     return (
       <g>
-        <rect width="150" height="118" fill="#46589E" />
-        <circle cx="122" cy="26" r="12" fill={C.butterPale} />
-        <circle cx="127" cy="22" r="11" fill="#46589E" />
-        <ellipse cx="72" cy="104" rx="60" ry="13" fill={C.tomato} />
-        <ellipse cx="72" cy="99" rx="50" ry="8" fill={C.coral} />
-        <path d="M34 98c0-32 74-36 78 0z" fill={fur} />
-        <path d="M110 96c10-2 12-12 4-16" stroke={fur} strokeWidth="8" strokeLinecap="round" fill="none" />
-        <path d="M22 94c-2-22 42-26 44-4 0 8-6 10-16 10H34c-8 0-12-2-12-6z" fill={fur} />
-        <path d="M52 76c14-2 18 16 8 22-8-2-12-12-8-22z" fill={furDeep} />
-        <ellipse cx="23" cy="92" rx="5" ry="4" fill={C.ink} />
-        <path d="M33 86c3 3 7 3 9 0" stroke={C.ink} strokeWidth="3" strokeLinecap="round" fill="none" />
-        <g
-          fill="none"
-          stroke={C.white}
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={css.snooze}
-        >
-          <path d="M56 52h12L56 66h12M76 28h16L76 46h16" />
+        <rect width="150" height="118" fill="#FFE19A" />
+        <path d="M14 0v118M44 0v118M74 0v118M104 0v118M134 0v118" stroke={C.butter} strokeWidth="9" opacity=".55" />
+        <g transform="translate(94 113) scale(-.55 .55)">
+          <BarkingDog fuss={fuss} />
         </g>
       </g>
     );
   }
   return (
     <g>
-      <rect width="150" height="118" fill="#FFE19A" />
-      <circle cx="26" cy="112" r="30" fill={C.apricotDeep} />
-      <path d="M26 72V60M-2 88l-8-8M54 88l9-8" stroke={C.apricotDeep} strokeWidth="6" strokeLinecap="round" />
-      <path d="M92 118c-4-30 6-44 22-44 18 0 24 18 24 44z" fill={fur} />
-      <path
-        d="M136 104c10-6 12-20 6-30"
-        stroke={fur}
-        strokeWidth="9"
-        strokeLinecap="round"
-        fill="none"
-        className={css.wag}
-      />
-      <g className={css.bark}>
-        <path
-          d="M122 56c0-20-14-30-30-30-14 0-22 8-26 16l-20 4c-6 2-6 10 0 12l22 4-14 12c-3 5 2 9 8 8l22-4c22 2 38-6 38-22z"
-          fill={fur}
-        />
-        <path d="M46 58l22 4-12 12-10-4c-4-4-4-9 0-12z" fill={C.tomato} />
-        <ellipse cx="45" cy="47" rx="7" ry="5.5" fill={C.ink} />
-        <circle cx="82" cy="44" r="4" fill={C.ink} />
-        <path d="M72 34c4-4 10-4 13-2" stroke={furDeep} strokeWidth="4" strokeLinecap="round" fill="none" />
-        <path d="M100 28c18-2 28 16 22 34-12 2-24-14-22-34z" fill={furDeep} />
+      <rect width="150" height="118" fill={NIGHT} />
+      <circle cx="122" cy="26" r="12" fill={C.butterPale} />
+      <circle cx="127" cy="22" r="11" fill={NIGHT} />
+      <g transform="translate(76 108) scale(.62)">
+        <SleepingDog />
       </g>
-      <path d="M94 82c10 6 26 6 36-2" stroke={C.tomato} strokeWidth="7" strokeLinecap="round" fill="none" />
+      <g
+        fill="none"
+        stroke={C.white}
+        strokeWidth="4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={css.snooze}
+      >
+        <path d="M112 50h10l-10 11h10M88 22h13L88 37h13" />
+      </g>
     </g>
   );
 }
@@ -152,56 +173,26 @@ export function SmellRoom({ calm }: { calm: boolean }) {
           <path d="M44 56h62l-6 54H50z" fill={C.steelDeep} />
           <path d="M60 66l3 34M75 66v34M90 66l-3 34" stroke={C.steel} strokeWidth="5" strokeLinecap="round" />
           <rect x="24" y="96" width="74" height="12" rx="6" fill={C.inkSoft} transform="rotate(-70 34 102)" />
-          <path d="M96 48l20-14M104 52l18-4" stroke={C.white} strokeWidth="4" strokeLinecap="round" />
-          <path d="M116 26l10 6-8 9z" fill={C.white} />
+          <Fly x={40} y={28} />
+          <Fly x={112} y={22} delay={-0.9} />
+          <Fly x={124} y={54} delay={-1.7} />
         </g>
       )}
     </g>
   );
 }
 
-function WashingMachine({ on }: { on: boolean }) {
-  return (
-    <g className={on ? css.shake : undefined}>
-      <rect x="-40" y="-96" width="80" height="96" rx="9" fill={C.white} />
-      <path d="M-40-74h80v-13a9 9 0 0 0-9-9h-62a9 9 0 0 0-9 9z" fill={C.steel} />
-      <circle cx="26" cy="-85" r="5.5" fill={on ? C.tomato : C.basil} />
-      <rect x="-31" y="-89" width="28" height="8" rx="4" fill={C.steelDeep} />
-      <circle cy="-38" r="29" fill={C.steelDeep} />
-      <circle cy="-38" r="22" fill={on ? '#7CCBE8' : C.night} />
-      {on && (
-        <g className={css.spin} style={{ transformOrigin: '0 -38px' }}>
-          <path d="M0-38m-18-4a18 18 0 0 1 30-12c-8 2-10 10-18 12s-8 2-12 0z" fill={C.tomato} />
-          <path d="M0-38m16 6a18 18 0 0 1-28 10c8 0 10-10 16-12s8 0 12 2z" fill={C.butter} />
-        </g>
-      )}
-      <path
-        d="M-13-50a18 18 0 0 1 9-7"
-        stroke={C.white}
-        strokeWidth="4"
-        strokeLinecap="round"
-        fill="none"
-        opacity=".8"
-      />
-    </g>
-  );
-}
-
-function Clock({ x, y, hour }: { x: number; y: number; hour: number }) {
+/** Every bin finds its flies. */
+function Fly({ x, y, delay = 0 }: { x: number; y: number; delay?: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <circle r="15" fill={C.white} />
-      <path d="M0 0V-10" stroke={C.ink} strokeWidth="3" strokeLinecap="round" />
-      <path d="M0 0V-7" stroke={C.tomato} strokeWidth="3.5" strokeLinecap="round" transform={`rotate(${hour * 30})`} />
-    </g>
-  );
-}
-
-function ShakeLines({ w = 58 }: { w?: number }) {
-  return (
-    <g fill="none" stroke={C.white} strokeWidth="5" strokeLinecap="round" className={css.buzz}>
-      <path d={`M${-w}-76c-7 8 7 14 0 22s7 14 0 22`} />
-      <path d={`M${w}-76c-7 8 7 14 0 22s7 14 0 22`} />
+      <g className={css.fly} style={{ animationDelay: `${delay}s` }}>
+        <g className={css.wings}>
+          <ellipse cx="-3" cy="-4" rx="2.6" ry="4.6" transform="rotate(-28 -3 -4)" fill={C.white} />
+          <ellipse cx="3" cy="-4" rx="2.6" ry="4.6" transform="rotate(28 3 -4)" fill={C.white} />
+        </g>
+        <ellipse rx="4" ry="3" fill={C.ink} />
+      </g>
     </g>
   );
 }
@@ -232,41 +223,64 @@ export function LaundryRoom({ calm }: { calm: boolean }) {
   );
 }
 
+/** Hands on both ears. It does not help. */
+const SUFFERING: Stance = {
+  pose: {
+    ...REST,
+    turn: 0.2,
+    nod: 5,
+    brows: -0.4,
+    worry: 0.9,
+    smile: -0.9,
+    lookX: 1.2,
+    nearX: 52,
+    nearY: -138,
+    nearTurn: -8,
+    farX: -54,
+    farY: -136,
+    farTurn: 10,
+  },
+  near: 'open',
+  far: 'open',
+};
+const ASLEEP: Stance = {
+  pose: { ...REST, turn: 0.3, eyes: 0.05, smile: 0.9, nearX: 60, nearY: 60, farX: -60, farY: 60 },
+};
+
 export function Bedroom({ calm }: { calm: boolean }) {
   return (
     <g>
       <rect width="180" height="170" fill={calm ? '#5C74C9' : '#3E4C97'} />
-      <Clock x={100} y={32} hour={10} />
-      <g transform="translate(40 40)">
-        <rect x="-22" y="-20" width="50" height="44" rx="6" fill={C.white} />
-        <rect x="-16" y="-14" width="38" height="32" rx="3" fill={C.night} />
-        <circle cx="8" cy="0" r="7" fill={C.butterPale} />
+      <g transform="translate(146 42)">
+        <rect x="-24" y="-24" width="54" height="50" rx="6" fill={C.white} />
+        <rect x="-18" y="-18" width="42" height="38" rx="3" fill={C.night} />
+        <circle cx="8" cy="-3" r="8" fill={C.butterPale} />
       </g>
-      <path d="M0 74a14 14 0 0 1 28 0v96H0z" fill={C.apricotDeep} />
-      <rect x="8" y="104" width="86" height="34" rx="16" fill={C.white} />
-      <circle cx="66" cy="96" r="27" fill="#EBB48C" />
-      <path d="M40 92c-6-26 22-36 36-28 14-2 20 10 18 20-10-8-22-8-32-4-8 2-14 6-22 12z" fill="#A6632F" />
+      <Clock x={24} y={30} hour={10} />
+      <path d="M-4 170V86a16 16 0 0 1 32 0v84z" fill={C.apricotDeep} />
       {calm ? (
-        <g fill="none" stroke={C.ink} strokeWidth="3.4" strokeLinecap="round">
-          <path d="M56 98c3 3 7 3 9 0M74 98c3 3 7 3 9 0M66 111c3 3 7 3 10 0" />
-        </g>
+        <>
+          <rect x="16" y="98" width="82" height="34" rx="15" fill={C.white} transform="rotate(-6 56 116)" />
+          <g transform="translate(142 128) rotate(-74) scale(.54)">
+            <Person look={WILSON_LOOK} stance={ASLEEP} />
+          </g>
+        </>
       ) : (
-        <g>
-          <circle cx="61" cy="98" r="6.5" fill={C.white} />
-          <circle cx="79" cy="98" r="6.5" fill={C.white} />
-          <circle cx="62" cy="98" r="2.8" fill={C.ink} />
-          <circle cx="80" cy="98" r="2.8" fill={C.ink} />
-          <path
-            d="M54 87l9 2M86 87l-9 2M65 113c3-4 8-4 11 0"
-            fill="none"
-            stroke={C.ink}
-            strokeWidth="3.4"
-            strokeLinecap="round"
-          />
-        </g>
+        <>
+          <rect x="22" y="68" width="66" height="74" rx="18" fill={C.white} transform="rotate(-8 56 106)" />
+          <g transform="translate(76 142) scale(.55)">
+            <Person look={WILSON_LOOK} stance={SUFFERING} />
+          </g>
+        </>
       )}
-      <path d="M20 170v-32c22-18 60-22 96-20 40 2 64 16 64 30v22z" fill={C.ice} />
-      <path d="M34 134c24-10 60-14 88-10" stroke={C.white} strokeWidth="7" strokeLinecap="round" fill="none" />
+      <path d="M14 170v-24c24-20 60-24 96-22 40 2 70 16 70 34v12z" fill={C.butter} />
+      <path d="M14 170v-24c24-20 60-24 96-22 14 .7 27 2.9 38 6.2-46-1-92 6-118 39.8z" fill="#FFE695" />
+      <path
+        d="M44 170c4-16 10-28 20-38M84 170c0-16 4-30 12-42M126 170c-2-14 0-26 6-36"
+        fill="none"
+        stroke={C.butterDeep}
+        strokeWidth="3.5"
+      />
       {calm && (
         <g
           fill="none"
@@ -276,7 +290,7 @@ export function Bedroom({ calm }: { calm: boolean }) {
           strokeLinejoin="round"
           className={css.snooze}
         >
-          <path d="M108 74h13l-13 15h13M134 40h18l-18 20h18" />
+          <path d="M70 62h12L70 76h12M88 30h16L88 48h16" />
         </g>
       )}
     </g>

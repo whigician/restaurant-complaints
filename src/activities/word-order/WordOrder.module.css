@@ -3,7 +3,7 @@
   display: grid;
   grid-template-rows: auto auto 1fr auto;
   /* How tall the two people at the pass are, and the room each of them takes from the side. */
-  --crew: clamp(8rem, min(34cqh, 25cqw), 20rem);
+  --crew: clamp(8.5rem, min(39cqh, 27cqw), 23rem);
   --wall: clamp(0.5rem, 2.4cqw, 2rem);
   --beside: calc(var(--crew) * 0.88 + var(--wall));
   min-height: 100cqh;
@@ -383,7 +383,7 @@
   }
   /* The tips and the help above, the bell between the two people below. */
   .kitchen {
-    --crew: clamp(7.5rem, min(32cqh, 36cqw), 24rem);
+    --crew: clamp(7.5rem, min(33cqh, 35cqw), 26rem);
     --wall: 0px;
   }
   .pass {

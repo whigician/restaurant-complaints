@@ -30,9 +30,9 @@ export const lesson: Lesson = {
       cue: {
         aim: 'Get students talking about bad restaurant experiences before they meet the new language.',
         steps: [
-          'Play the plate. Ask what the customer wants, and what could be wrong.',
-          'Ask: “When did you last have a problem in a restaurant? What did you say?”',
-          'Collect three or four problems on the board. Come back to them in the last slide.',
+          'Watch the waiter bring the dish. Ask: “What is the problem? How does she feel?”',
+          'Press the white bubble to hear them talk. Students guess what she says next.',
+          'Ask: “When did you last have a problem in a restaurant?” Collect three or four problems on the board. Come back to them in the last slide.',
         ],
       },
     },
