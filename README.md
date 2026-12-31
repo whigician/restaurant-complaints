@@ -2,7 +2,7 @@
 
 An interactive A2 English lesson for Boston English Center: seven slides about sending back a cold plate of pasta, politely.
 
-**Live demo:** <https://restaurant-complaints-mu.vercel.app>
+**Live demo:** <https://restaurant-complaints-i53a.vercel.app>
 
 ![A waiter serves a covered dish and lifts the lid: the pasta is cold. He is sorry, and the customer has something to say. Then a tablecloth is pulled across the screen, and the next slide is there.](docs/images/story.webp)
 
