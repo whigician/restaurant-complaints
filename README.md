@@ -16,7 +16,7 @@ npm run dev      # http://localhost:5173
 npm run check    # lint, tests, production build into dist/
 ```
 
-Node 22.12 or newer. The build is a static site: import the repository in Vercel or Netlify and there is nothing to fill in.
+Node 22.12 or newer (22, 24 or 26). The build is a static site: import the repository in Vercel or Netlify and there is nothing to fill in.
 
 ## Approach
 

@@ -17,6 +17,20 @@ export default defineConfig({
   // Relative asset paths, so the build also works from a sub-folder.
   base: './',
   plugins: [react(), previewImage()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // React changes less often than the lesson, so browsers can keep it when the lesson is updated.
+        // Everything else the first page needs stays in one file.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 1 },
+            { name: 'start', tags: ['$initial'] },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: './src/test-setup.ts',
