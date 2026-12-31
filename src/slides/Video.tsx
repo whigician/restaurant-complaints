@@ -1,5 +1,5 @@
 import { ArrowRight, ListChecks, Popcorn, RotateCcw } from 'lucide-react';
-import { motion, useIsPresent } from 'motion/react';
+import { motion, useIsPresent, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { Player, type PictureProps } from '../activities/video/Player.tsx';
 import { QuizPanel } from '../activities/video/QuizPanel.tsx';
@@ -63,6 +63,13 @@ export default function Video({ meta, onNext, onGo }: SlideProps) {
   }, [present, pause]);
 
   const showPanel = quiz || script;
+
+  // On a short phone the script starts below the fold. Playing brings it up, next to the picture.
+  const still = useReducedMotion();
+  const following = !quiz && script && status === 'playing';
+  useEffect(() => {
+    if (following) void panel.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' });
+  }, [following, still]);
 
   return (
     <div className={css.video} data-mode={quiz ? 'quiz' : 'watch'} data-wide={!showPanel || undefined}>

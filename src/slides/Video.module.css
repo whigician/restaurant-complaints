@@ -86,10 +86,22 @@
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
   }
 
-  /* The quiz is as long as its ticket; watching fits the screen, and the script scrolls inside it. */
+  /* The quiz is as long as its ticket. */
   .video[data-mode='quiz'] {
     height: auto;
     min-height: 100cqh;
+  }
+
+  /* Watching fits the screen. On a short phone the script keeps room for its longest line, and the slide grows. */
+  .video[data-mode='watch']:not([data-wide]) {
+    height: auto;
+    min-height: 100cqh;
+    grid-template-rows: auto minmax(11.5rem, 1fr);
+  }
+
+  /* The list scrolls, so its own length must not make the slide longer. */
+  .video[data-mode='watch'] .panel {
+    contain: size;
   }
 
   .main {

@@ -1,3 +1,4 @@
+/* The list is what scrolls, at every size: Script.tsx keeps the spoken line in view by moving it. */
 .script {
   position: relative;
   display: flex;
@@ -76,8 +77,6 @@
 
 @container stage (aspect-ratio < 1) {
   .script {
-    height: auto;
     padding: 1.25rem 1rem 2rem;
-    overflow: visible;
   }
 }
