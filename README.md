@@ -6,6 +6,8 @@ An interactive A2 English lesson for Boston English Center: seven slides about s
 
 ![The first slide: a plate of pasta on a blue checked cloth. The plate is also a speech bubble.](public/og.png)
 
+More: a [user guide](docs/user-guide.md) for teachers and students, with pictures.
+
 ## Run it
 
 ```bash
@@ -27,12 +29,12 @@ The reader keeps its structure: top bar with Previous and Next, numbered slides 
 
 ## Decisions
 
-- **One clock, two players.** The YouTube video and a cartoon of the same dialogue sit behind the same small interface (`activities/video/drivers.ts`), so the script and the questions follow either one. If a school blocks YouTube, the lesson still works.
+- **One clock, two players.** The YouTube video and a cartoon of the same dialogue sit behind the same small interface (`activities/video/drivers.ts`), so the script and the questions follow either one. If a school blocks YouTube, the lesson still works. If the video breaks off halfway, the player tries to reconnect at the same second, and otherwise offers the cartoon from there. Until the video has started, the drawn scene stays in place of YouTube's black box when a learner jumps to a question.
 - **Questions print beside the video, not on top of it.** YouTube does not allow anything over its player, and a ticket is easier to read on a phone. Each one appears between two lines, never in the middle of a sentence.
 - **Slides respond to their own space, not the window.** With container queries, hiding the slide list or turning a tablet needs no extra code. On large classroom screens everything scales up.
 - **Audio files, not the browser's voice.** Every line sounds the same on every device.
 - **A slide that cannot be downloaded does not break the lesson.** Slides load one by one. If one fails, an empty plate and a “Try again” button take its place, and the rest of the reader keeps working (`slides/SlideBoundary.tsx`).
-- **Nothing depends on dragging, color or sound alone.** Exercises also work by pressing and by keyboard, and feedback is always in words.
+- **Nothing depends on dragging, color or sound alone.** Exercises also work by pressing and by keyboard, and feedback is always in words. When a button goes away after it is pressed, keyboard focus moves to the nearest place marked for it (`useKeepFocus` in `reader/hooks.ts`).
 
 ## Motion
 
@@ -51,11 +53,13 @@ src/
   content/      the whole lesson as typed data: change the words here, not in components
   reader/       the frame around any lesson: bar, slide list, paging, drawing
   activities/   the exercises: matching, word order, video quiz. Their content comes in as props
-  slides/       one file per slide, putting the two above together
+  slides/       one component per slide, putting the two above together
   art/          the illustrations, as SVG components that react to what happens; people/ has the puppets
   motion/       how things move: springs, entrances, pendulums, journeys
   ui/  lib/     buttons, bubbles, scoreboard; progress, speech, sounds
 ```
+
+Rules and drawing are kept apart where an exercise has real logic: `useClip.ts` (playing the clip), `useVideoQuiz.ts` (its questions) and `useWordOrder.ts` (moving, checking, hints) hold the rules and draw nothing; the components beside them draw.
 
 Built with React 19, TypeScript, Vite, CSS Modules, Motion and dnd kit. Tested with Vitest and Testing Library.
 
