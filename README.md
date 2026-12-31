@@ -2,9 +2,9 @@
 
 An interactive A2 English lesson for Boston English Center: seven slides about sending back a cold plate of pasta, politely.
 
-**Live demo:** _coming soon_
+**Live demo:** <https://restaurant-complaints-mu.vercel.app>
 
-![The first slide: a waiter has just lifted the cover off a plate of cold pasta, and the customer has something to say.](public/og.png)
+![A waiter serves a covered dish and lifts the lid: the pasta is cold. He is sorry, and the customer has something to say. Then a tablecloth is pulled across the screen, and the next slide is there.](docs/images/story.webp)
 
 More: a [user guide](docs/user-guide.md) for teachers and students, with pictures.
 
@@ -16,7 +16,7 @@ npm run dev      # http://localhost:5173
 npm run check    # lint, tests, production build into dist/
 ```
 
-Node 22.12 or newer. The build is a static site: import the repository in Vercel or Netlify and it works with no settings.
+Node 22.12 or newer. The build is a static site: import the repository in Vercel or Netlify and there is nothing to fill in.
 
 ## Approach
 
@@ -35,6 +35,7 @@ The reader keeps its structure: top bar with Previous and Next, numbered slides 
 - **Every person starts from one shape.** The waiter is tall and narrow, the customer is all circles, the chef is a barrel. You know them by their outline, and the detail is where people look first: the face.
 - **Audio files, not the browser's voice.** Every line sounds the same on every device.
 - **A slide that cannot be downloaded does not break the lesson.** Slides load one by one. If one fails, an empty plate and a “Try again” button take its place, and the rest of the reader keeps working (`slides/SlideBoundary.tsx`).
+- **Only what is needed is loaded.** A first visit downloads about 340 KB. The other slides follow once the cover is on screen, a voice is fetched when it is first played, and nothing is requested from YouTube until the video is used. Browsers keep the built files between visits (`vercel.json`, `netlify.toml`).
 - **Nothing depends on dragging, color or sound alone.** Exercises also work by pressing and by keyboard, and feedback is always in words. When a button goes away after it is pressed, keyboard focus moves to the nearest place marked for it (`useKeepFocus` in `reader/hooks.ts`).
 
 ## Motion
@@ -65,6 +66,10 @@ src/
 Rules and drawing are kept apart where an exercise has real logic: `useClip.ts` (playing the clip), `useVideoQuiz.ts` (its questions) and `useWordOrder.ts` (moving, checking, hints) hold the rules and draw nothing; the components beside them draw.
 
 Built with React 19, TypeScript, Vite, CSS Modules, Motion and dnd kit. Tested with Vitest and Testing Library.
+
+## How it was made
+
+I made this lesson with AI tools: Claude Code wrote much of the code and the tests, and I improved the characters and scenes with Claude Design. I decided the direction, tried every version in the browser, and sent back what was not good enough: a waiter who turned around like a sheet of paper, a picture that was cut off between phone and tablet size, a button that did nothing.
 
 ## Content
 
