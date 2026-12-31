@@ -50,6 +50,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
         }
         audio.onended = next;
         audio.onerror = () => {
+          if (request.current !== id) return;
           setVoice(null);
           sayWithBrowser(line.say ?? line.text, next);
         };

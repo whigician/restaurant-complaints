@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from './App.tsx';
@@ -32,6 +32,42 @@ describe('the reader', () => {
     await user.click(screen.getByRole('button', { name: 'Done' }));
     expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
     expect(pencil).toHaveFocus();
+  });
+});
+
+describe('leaving a slide', () => {
+  it('stops the voice, also with the Back button of the browser', async () => {
+    const user = open(1);
+    await user.click(screen.getAllByRole('button', { name: 'Next slide' })[0]!);
+    await user.click(await screen.findByRole('button', { name: /^Listen: Hi, excuse me/ }));
+    expect(screen.getByRole('button', { name: /^Stop: Hi, excuse me/ })).toBeInTheDocument();
+    act(() => window.history.back());
+    // The old slide is still there while it leaves.
+    await waitFor(() => expect(screen.queryByRole('button', { name: /: Hi, excuse me/ })).not.toBeInTheDocument());
+    act(() => window.history.forward());
+    expect(await screen.findByRole('button', { name: /^Listen: Hi, excuse me/ })).toBeInTheDocument();
+  });
+});
+
+describe('drawing', () => {
+  it('keeps to one finger, and ignores a second one', async () => {
+    Element.prototype.setPointerCapture = () => undefined;
+    const user = open(5);
+    await user.click(await screen.findByTitle('Draw on the slide'));
+    const sheet = screen.getByRole('img', { name: 'Drawing on this slide' });
+    const finger = (pointerId: number, clientX: number) => ({ pointerId, clientX, clientY: 20, pointerType: 'touch' });
+    fireEvent.pointerDown(sheet, finger(1, 10));
+    fireEvent.pointerMove(sheet, finger(1, 60));
+    fireEvent.pointerDown(sheet, finger(2, 900));
+    fireEvent.pointerMove(sheet, finger(2, 950));
+    fireEvent.pointerUp(sheet, finger(2, 950));
+    fireEvent.pointerMove(sheet, finger(1, 90));
+    fireEvent.pointerUp(sheet, finger(1, 90));
+    const lines = sheet.querySelectorAll('[data-stroke]');
+    expect(lines).toHaveLength(1);
+    const across = [...lines[0]!.getAttribute('d')!.matchAll(/([\d.-]+) [\d.-]+/g)].map(([, x]) => Number(x));
+    expect(Math.min(...across)).toBeLessThan(20);
+    expect(Math.max(...across)).toBeLessThan(200);
   });
 });
 

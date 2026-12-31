@@ -34,13 +34,26 @@ interface ReaderProps {
 /** The frame around any lesson: bar, slide rail, paging, tools. It knows nothing about restaurants. */
 export function Reader({ lesson, activities, Slide, Thumb, Ending, groupOf = (id) => id, startAt = 0 }: ReaderProps) {
   const { slides } = lesson;
-  const [index, setIndex] = useSlideRoute(slides.length, startAt);
+  const { stop } = useSpeech();
+  const stage = useRef<HTMLElement>(null);
+  const press = useLastPress();
+  const [pull, setPull] = useState<Pull>({ forward: true, y: 0, width: 0, height: 0 });
+
+  const onTurn = useCallback(
+    (from: number, to: number) => {
+      stop();
+      if (stage.current) setPull(pullFrom(stage.current, press.current, to > from));
+      // Slides of one group share a page, so there is no cloth to pull.
+      if (groupOf(slides[to]!.id) !== groupOf(slides[from]!.id)) swish();
+    },
+    [groupOf, press, slides, stop],
+  );
+  const [index, go] = useSlideRoute(slides.length, startAt, onTurn);
   const slide = slides[index]!;
 
   const { attempts } = useProgress();
   const states = slides.map(({ id }) => slideProgress(attempts, activities[id]));
 
-  const { stop } = useSpeech();
   const drawing = useDrawing();
   const fullscreen = useFullscreen();
   const roomy = useMedia('(min-width: 1100px)');
@@ -59,21 +72,6 @@ export function Reader({ lesson, activities, Slide, Thumb, Ending, groupOf = (id
   }, [theme]);
   useEffect(() => setMuted(muted), [muted]);
 
-  const stage = useRef<HTMLElement>(null);
-  const press = useLastPress();
-  const [pull, setPull] = useState<Pull>({ forward: true, y: 0, width: 0, height: 0 });
-
-  const go = useCallback(
-    (next: number) => {
-      if (next < 0 || next >= slides.length || next === index) return;
-      stop();
-      if (stage.current) setPull(pullFrom(stage.current, press.current, next > index));
-      // Slides of one group share a page, so there is no cloth to pull.
-      if (groupOf(slides[next]!.id) !== groupOf(slides[index]!.id)) swish();
-      setIndex(next);
-    },
-    [groupOf, index, press, setIndex, slides, stop],
-  );
   const onPrevious = useCallback(() => go(index - 1), [go, index]);
   const onNext = useCallback(() => {
     if (index === slides.length - 1) setFinished(true);

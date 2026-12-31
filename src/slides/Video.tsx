@@ -1,5 +1,5 @@
 import { ArrowRight, ListChecks, Popcorn, RotateCcw } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useIsPresent } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { Player, type PictureProps } from '../activities/video/Player.tsx';
 import { QuizPanel } from '../activities/video/QuizPanel.tsx';
@@ -50,11 +50,17 @@ export default function Video({ meta, onNext, onGo }: SlideProps) {
   const { solve: markWatched } = useActivity('watch', WATCHED, false);
   const state = useVideoQuiz(clip, quiz, version, { host, panel });
   const { controls, activity, asking, jumpTo } = state;
-  const { status, line, voice, play, seek } = controls;
+  const { status, line, voice, play, pause, seek } = controls;
 
   useEffect(() => {
     if (status === 'ended') markWatched('end');
   }, [status, markWatched]);
+
+  // While the next slide is being uncovered, this one is still there. It should not be heard.
+  const present = useIsPresent();
+  useEffect(() => {
+    if (!present) pause();
+  }, [present, pause]);
 
   const showPanel = quiz || script;
 

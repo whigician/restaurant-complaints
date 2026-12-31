@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reduce, slideProgress } from './Progress.tsx';
+import { reduce, restore, slideProgress } from './Progress.tsx';
 
 describe('progress', () => {
   it('counts an answer once, however often it is given', () => {
@@ -28,5 +28,22 @@ describe('progress', () => {
     ];
     expect(slideProgress(state, parts)).toEqual({ solved: 1, total: 3, done: false });
     expect(slideProgress(state, [])).toEqual({ solved: 0, total: 0, done: false });
+  });
+});
+
+describe('saved work', () => {
+  it('comes back as it was', () => {
+    const state = reduce({}, { type: 'solve', activity: 'quiz', item: 'q1', shown: true });
+    expect(restore(JSON.parse(JSON.stringify(state)))).toEqual(state);
+  });
+
+  it.each([null, 'text', 7, [], { quiz: null }, { quiz: [] }])('starts empty when %j was saved', (saved) => {
+    expect(restore(saved)).toEqual({});
+  });
+
+  it('keeps what can be read', () => {
+    expect(restore({ quiz: { solved: ['q1', 2], mistakes: 'many' } })).toEqual({
+      quiz: { solved: ['q1'], shown: [], mistakes: 0, seconds: 0 },
+    });
   });
 });

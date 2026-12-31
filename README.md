@@ -64,7 +64,7 @@ src/
   ui/  lib/     buttons, bubbles, scoreboard; progress, speech, sounds
 ```
 
-Rules and drawing are kept apart where an exercise has real logic: `useClip.ts` (playing the clip), `useVideoQuiz.ts` (its questions) and `useWordOrder.ts` (moving, checking, hints) hold the rules and draw nothing; the components beside them draw.
+Rules and drawing are kept apart where an exercise has real logic: `useClip.ts` (playing the clip), `useVideoQuiz.ts` (its questions), `useWordOrder.ts` (moving, checking, hints) and `useMatching.ts` (choosing, feedback, what comes next) hold the rules and draw nothing; the components beside them draw.
 
 Built with React 19, TypeScript, Vite, CSS Modules, Motion and dnd kit. Tested with Vitest and Testing Library.
 

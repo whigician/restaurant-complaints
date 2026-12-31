@@ -15,7 +15,7 @@ import type { Moment } from './story.ts';
 import { Chair, Dish, RoundTable, Shoe } from './Table.tsx';
 import { WalkingWaiter } from './WalkingWaiter.tsx';
 
-export type Speaker = 'waiter' | 'customer';
+type Speaker = 'waiter' | 'customer';
 
 interface DiningRoomProps {
   /** What there is to see, for people who cannot. */

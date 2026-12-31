@@ -4,25 +4,37 @@ import { load, save } from '../lib/storage.ts';
 /**
  * The slide number lives in the address (?slide=3), like the links on the existing site.
  * An embed may not have an address of its own: it can say where to start, and the lesson keeps count itself.
+ * `onTurn` hears about every change before it happens, also when the browser's Back button makes it.
  */
-export function useSlideRoute(count: number, startAt = 0) {
+export function useSlideRoute(count: number, startAt: number, onTurn: (from: number, to: number) => void) {
   const first = Math.min(startAt, count - 1);
   const [index, setIndex] = useState(() => readSlide(count) ?? first);
 
+  const show = useCallback(
+    (target: number) => {
+      onTurn(index, target);
+      setIndex(target);
+    },
+    [index, onTurn],
+  );
+
   useEffect(() => {
-    const onPop = () => setIndex(readSlide(count) ?? first);
+    const onPop = () => {
+      const target = readSlide(count) ?? first;
+      if (target !== index) show(target);
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, [count, first]);
+  }, [count, first, index, show]);
 
   const go = useCallback(
     (next: number) => {
       const target = Math.min(Math.max(next, 0), count - 1);
       if (target === index) return;
       writeSlide(target);
-      setIndex(target);
+      show(target);
     },
-    [count, index],
+    [count, index, show],
   );
 
   return [index, go] as const;

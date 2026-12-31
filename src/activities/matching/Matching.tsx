@@ -21,48 +21,33 @@ import {
   useTransform,
   useVelocity,
 } from 'motion/react';
-import { useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
-import type { MatchPair, MatchSet } from '../../content/types.ts';
-import { useActivity } from '../../lib/Progress.tsx';
-import { ding, fanfare, thud } from '../../lib/sounds.ts';
-import { useSpeech } from '../../lib/Speech.tsx';
+import { useRef, useState, type ReactNode, type Ref } from 'react';
+import type { MatchPair } from '../../content/types.ts';
 import { useEntrance } from '../../motion/Entrance.tsx';
 import { paper, settle } from '../../motion/springs.ts';
 import { useArrival, type Place } from '../../motion/useArrival.ts';
 import { Bubble } from '../../ui/Bubble.tsx';
 import { Button } from '../../ui/Button.tsx';
-import { Notice, type NoticeKind } from '../../ui/Notice.tsx';
+import { Notice } from '../../ui/Notice.tsx';
 import { Scoreboard } from '../../ui/Scoreboard.tsx';
-import { choicesFor } from './choices.ts';
 import css from './Matching.module.css';
+import { useMatching, type MatchingRules } from './useMatching.ts';
 
-interface MatchingProps {
-  set: MatchSet;
-  /** Offer at most this many replies at a time. Leave out to offer all that are left. */
-  offer?: number;
-  /** The pair on screen, controlled from outside so the picture can choose it too. */
-  current: string;
-  onCurrent: (id: string) => void;
+interface MatchingProps extends MatchingRules {
   /** What to do when every pair is matched. */
   finished: ReactNode;
-  onWrong?: () => void;
-}
-
-interface Feedback {
-  pair: string;
-  tried: string[];
-  kind: NoticeKind;
-  text: string;
 }
 
 export function Matching({ set, offer = Infinity, current, onCurrent, finished, onWrong }: MatchingProps) {
-  const ids = useMemo(() => set.pairs.map((pair) => pair.id), [set]);
-  const activity = useActivity(`match-${set.id}`, ids);
-  const { speak, stop } = useSpeech();
-  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const { activity, pair, solved, choices, notice, tried, flown, answer, showAnswer, goOn, restart } = useMatching({
+    set,
+    offer,
+    current,
+    onCurrent,
+    onWrong,
+  });
   const [dragging, setDragging] = useState<string | null>(null);
-  /** Where the card with the right reply was, so the reply can come from there. */
-  const [flown, setFlown] = useState<{ pair: string; from?: Place } | null>(null);
+  const list = useRef<HTMLDivElement>(null);
 
   const sensors = useSensors(
     // A short press counts as choosing. Moving starts a drag; on touch, holding does, so a swipe still scrolls.
@@ -70,57 +55,6 @@ export function Matching({ set, offer = Infinity, current, onCurrent, finished, 
     useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 8 } }),
     useSensor(KeyboardSensor, { keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space'] } }),
   );
-
-  const pair = set.pairs.find((item) => item.id === current) ?? set.pairs[0]!;
-  const solved = activity.solved.has(pair.id);
-  const isLast = set.pairs.every((item) => item.id === pair.id || activity.solved.has(item.id));
-  const choices = solved ? [] : choicesFor(pair, set.pairs, activity.solved, offer, set.id);
-
-  // Feedback belongs to one pair; moving on leaves it behind.
-  const own = feedback?.pair === pair.id ? feedback : null;
-  const tried = own?.tried ?? [];
-
-  const answer = (id: string, from?: Place) => {
-    if (solved) return;
-    if (id === pair.id) {
-      setFlown({ pair: pair.id, from });
-      activity.solve(pair.id);
-      setFeedback(null);
-      if (isLast) fanfare();
-      else ding();
-      speak(pair.reply);
-    } else {
-      activity.miss();
-      thud();
-      onWrong?.();
-      setFeedback({ pair: pair.id, tried: [...tried, id], kind: 'bad', text: 'Not that one. Read the line again.' });
-    }
-  };
-
-  const list = useRef<HTMLDivElement>(null);
-  const showAnswer = () => {
-    const card = list.current?.querySelector(`[data-card="${pair.id}"]`);
-    setFlown({ pair: pair.id, from: card?.getBoundingClientRect() });
-    activity.solve(pair.id, true);
-    setFeedback({ pair: pair.id, tried, kind: 'hint', text: 'Here is the answer. Listen, then read it aloud.' });
-    speak(pair.reply);
-  };
-
-  const goOn = () => {
-    stop();
-    const after = set.pairs.slice(set.pairs.indexOf(pair) + 1);
-    const following = [...after, ...set.pairs].find((item) => !activity.solved.has(item.id));
-    if (!following) return;
-    onCurrent(following.id);
-    speak(following.prompt);
-  };
-
-  const restart = () => {
-    stop();
-    activity.restart();
-    onCurrent(ids[0]!);
-    setFeedback(null);
-  };
 
   const held = choices.find((choice) => choice.id === dragging);
 
@@ -143,7 +77,7 @@ export function Matching({ set, offer = Infinity, current, onCurrent, finished, 
             <Bubble look="ask" tail="left" who={set.promptName} line={pair.prompt} />
           </Asked>
           {solved ? (
-            <Reply from={flown?.pair === pair.id ? flown.from : undefined}>
+            <Reply from={flown}>
               {(arriving) => (
                 <Bubble look="help" tail="right" who={set.replyName} line={pair.reply} turned={arriving} />
               )}
@@ -163,7 +97,7 @@ export function Matching({ set, offer = Infinity, current, onCurrent, finished, 
               exit={{ opacity: 0, transition: { duration: 0.1 } }}
               transition={{ ...settle, delay: 0.3 }}
             >
-              <Notice kind={own?.kind ?? null}>{own?.text}</Notice>
+              <Notice kind={notice?.kind ?? null}>{notice?.text}</Notice>
               {activity.done ? (
                 <div className={css.done}>
                   <p>{set.done}</p>
@@ -188,8 +122,14 @@ export function Matching({ set, offer = Infinity, current, onCurrent, finished, 
                   <Choice pair={choice} tried={tried.includes(choice.id)} onPick={(from) => answer(choice.id, from)} />
                 ),
               }))}
-              <Notice kind={own?.kind ?? null}>{own?.text}</Notice>
-              <Button look="quiet" icon={<Eye aria-hidden="true" />} onClick={showAnswer}>
+              <Notice kind={notice?.kind ?? null}>{notice?.text}</Notice>
+              <Button
+                look="quiet"
+                icon={<Eye aria-hidden="true" />}
+                onClick={() =>
+                  showAnswer(list.current?.querySelector(`[data-card="${pair.id}"]`)?.getBoundingClientRect())
+                }
+              >
                 Show answer
               </Button>
             </Cards>

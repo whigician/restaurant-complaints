@@ -47,6 +47,45 @@ function speak(voice: Voice, puppet: Rig, target: Pose, said: { line: string; wo
   puppet.kick('rise', -14 * beat);
 }
 
+/** Speaking, with nothing to read the lips from. */
+function mumble(target: Pose, now: number): void {
+  target.open = 0.35 + 0.35 * Math.sin(now * 19) * Math.sin(now * 7.3);
+}
+
+/** A nod now and then, for somebody who listens. */
+function nodAlong(puppet: Rig, state: { nodAt: number }, now: number): void {
+  if (now <= state.nodAt) return;
+  state.nodAt = now + 1.6 + Math.random() * 1.9;
+  puppet.kick('nod', 62);
+}
+
+/** Turns the eyes to something, and the head a little too. Closed eyes stay closed. */
+function lookAt(sight: Sight | null, target: Pose): void {
+  if (!sight || target.eyes <= 0.5) return;
+  const { x, y } = sight;
+  Object.assign(target, { lookX: x, lookY: y, turn: target.turn * 0.6 + x * 0.45, nod: target.nod + y * 2.5 });
+}
+
+/** The free arm goes with the legs. */
+function swingArm(amount: number, target: Pose): void {
+  target.farX += amount * 24;
+  target.farY -= Math.abs(amount) * 7;
+}
+
+/** Turns the body towards `facing`. Past the front, the near side becomes the far one. */
+function turnTo(facing: number, puppet: Rig, state: { view: number; blinkAt: number }, now: number): void {
+  if (facing < 0 !== state.view < 0) puppet.mirror();
+  // Nobody turns their head without a blink.
+  if (Math.abs(facing) < 0.6 && Math.abs(state.view) >= 0.6) state.blinkAt = now;
+  state.view = facing;
+}
+
+/** How far the lids are open, and when they close next. */
+function blink(state: { blinkAt: number }, now: number): number {
+  if (now > state.blinkAt + BLINK) state.blinkAt = now + (Math.random() < 0.18 ? 0.09 : 1.4 + Math.random() * 3.6);
+  return now > state.blinkAt ? Math.abs(Math.cos(((now - state.blinkAt) / BLINK) * Math.PI)) : 1;
+}
+
 /**
  * Brings a drawing to life: carries it from pose to pose, and adds what nobody has to ask for,
  * like breathing, blinking and moving the lips to the voice.
@@ -99,34 +138,17 @@ export function usePuppet(
     const target = { ...pose };
     if (state.upAt < 0) state.upAt = now + (enter ?? 0);
     if (now < state.upAt) target.rise = BELOW;
-    const sight = watch?.current ?? pointer();
-    if (sight && target.eyes > 0.5) {
-      const { x, y } = sight;
-      Object.assign(target, { lookX: x, lookY: y, turn: target.turn * 0.6 + x * 0.45, nod: target.nod + y * 2.5 });
-    }
-    if (swing) {
-      target.farX += swing.current * 24;
-      target.farY -= Math.abs(swing.current) * 7;
-    }
-    if (voice === true) {
-      target.open = 0.35 + 0.35 * Math.sin(now * 19) * Math.sin(now * 7.3);
-    } else if (voice) {
-      speak(voice, puppet, target, state);
-    } else if (listening && now > state.nodAt) {
-      state.nodAt = now + 1.6 + Math.random() * 1.9;
-      puppet.kick('nod', 62);
-    }
+    lookAt(watch?.current ?? pointer(), target);
+    if (swing) swingArm(swing.current, target);
+    if (voice === true) mumble(target, now);
+    else if (voice) speak(voice, puppet, target, state);
+    else if (listening) nodAlong(puppet, state, now);
 
     const facing = view?.current ?? 1;
-    if (facing < 0 !== state.view < 0) puppet.mirror();
-    // Nobody turns their head without a blink.
-    if (Math.abs(facing) < 0.6 && Math.abs(state.view) >= 0.6) state.blinkAt = now;
-    state.view = facing;
+    turnTo(facing, puppet, state, now);
 
     puppet.step(target, delta / 1000);
 
-    if (now > state.blinkAt + BLINK) state.blinkAt = now + (Math.random() < 0.18 ? 0.09 : 1.4 + Math.random() * 3.6);
-    const lids = now > state.blinkAt ? Math.abs(Math.cos(((now - state.blinkAt) / BLINK) * Math.PI)) : 1;
-    draw(parts.current, puppet.at, Math.sin(now * 1.75 + state.phase), lids, facing);
+    draw(parts.current, puppet.at, Math.sin(now * 1.75 + state.phase), blink(state, now), facing);
   });
 }

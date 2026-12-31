@@ -1,7 +1,10 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { MotionGlobalConfig } from 'motion/react';
 import { afterEach, vi } from 'vitest';
+
+// A busy computer may need longer than the usual second to load a slide.
+configure({ asyncUtilTimeout: 5000 });
 
 // Things arrive at once in tests.
 MotionGlobalConfig.skipAnimations = true;

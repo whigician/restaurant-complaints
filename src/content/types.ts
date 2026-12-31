@@ -24,7 +24,7 @@ export interface TimedLine extends Line {
   at: number;
 }
 
-export interface TeacherCue {
+interface TeacherCue {
   aim: string;
   steps: string[];
 }

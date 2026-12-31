@@ -1,6 +1,7 @@
 import { Eraser, Highlighter, Trash2, Undo2 } from 'lucide-react';
 import { getStroke } from 'perfect-freehand';
 import {
+  memo,
   useCallback,
   useEffect,
   useMemo,
@@ -43,10 +44,33 @@ function outline({ points, marker }: Pick<Stroke, 'points' | 'marker'>): string 
   return `M${shape.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`;
 }
 
+/** One line. Lines that are finished are not worked out again while the next one is drawn. */
+const Mark = memo(function Mark({ stroke }: { stroke: Stroke }) {
+  return (
+    <svg width="100%" height="100%" viewBox={`0 0 ${stroke.width} ${stroke.height}`} preserveAspectRatio="none">
+      <path data-stroke={stroke.id} d={outline(stroke)} fill={stroke.color} opacity={stroke.marker ? 0.42 : 1} />
+    </svg>
+  );
+});
+
 /** The sheet of glass over one slide. It scrolls with the slide, so marks stay where they were made. */
 export function DrawingSheet({ slide }: { slide: string }) {
   const { active, tool, strokes, edit } = useDrawing();
   const [current, setCurrent] = useState<Stroke | null>(null);
+  /** The same line for the handlers: pointers can move more often than React draws. */
+  const line = useRef<Stroke | null>(null);
+  /** The finger or pen that is drawing. A second finger, or a palm on the screen, does not disturb it. */
+  const hand = useRef<number | null>(null);
+
+  useEffect(() => {
+    // The sheet may go away before an eraser is lifted. A line in progress still finishes.
+    if (!active && !line.current) hand.current = null;
+  }, [active]);
+
+  const draw = (stroke: Stroke | null) => {
+    line.current = stroke;
+    setCurrent(stroke);
+  };
 
   const at = (event: PointerEvent<SVGSVGElement>): Point => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -59,13 +83,16 @@ export function DrawingSheet({ slide }: { slide: string }) {
   };
 
   const start = (event: PointerEvent<SVGSVGElement>) => {
+    // A pen may take over, because the palm often comes first.
+    if (hand.current !== null && event.pointerType !== 'pen') return;
+    hand.current = event.pointerId;
     event.currentTarget.setPointerCapture(event.pointerId);
     if (tool.kind === 'eraser') {
       erase(event);
       return;
     }
     const { width, height } = event.currentTarget.getBoundingClientRect();
-    setCurrent({
+    draw({
       id: String(event.timeStamp),
       width,
       height,
@@ -76,14 +103,17 @@ export function DrawingSheet({ slide }: { slide: string }) {
   };
 
   const move = (event: PointerEvent<SVGSVGElement>) => {
-    if (event.buttons === 0) return;
+    if (event.pointerId !== hand.current) return;
     if (tool.kind === 'eraser') erase(event);
-    else if (current) setCurrent({ ...current, points: [...current.points, at(event)] });
+    else if (line.current) draw({ ...line.current, points: [...line.current.points, at(event)] });
   };
 
-  const end = () => {
-    if (current) edit(slide, (all) => [...all, current]);
-    setCurrent(null);
+  const end = (event: PointerEvent<SVGSVGElement>) => {
+    if (event.pointerId !== hand.current) return;
+    hand.current = null;
+    const finished = line.current;
+    if (finished) edit(slide, (all) => [...all, finished]);
+    draw(null);
   };
 
   const all = [...(strokes[slide] ?? []), ...(current ? [current] : [])];
@@ -103,15 +133,7 @@ export function DrawingSheet({ slide }: { slide: string }) {
       onPointerCancel={end}
     >
       {all.map((stroke) => (
-        <svg
-          key={stroke.id}
-          width="100%"
-          height="100%"
-          viewBox={`0 0 ${stroke.width} ${stroke.height}`}
-          preserveAspectRatio="none"
-        >
-          <path data-stroke={stroke.id} d={outline(stroke)} fill={stroke.color} opacity={stroke.marker ? 0.42 : 1} />
-        </svg>
+        <Mark key={stroke.id} stroke={stroke} />
       ))}
     </svg>
   );

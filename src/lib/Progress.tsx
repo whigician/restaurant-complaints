@@ -22,6 +22,25 @@ type Action =
 const EMPTY: Attempt = { solved: [], shown: [], mistakes: 0, seconds: 0 };
 const KEY = 'restaurant-complaints/progress/v1';
 
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+const listOf = (value: unknown) =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+const countOf = (value: unknown) => (typeof value === 'number' && value > 0 ? value : 0);
+
+/** Work saved in the browser can be damaged. What cannot be read counts as not done, and the lesson still opens. */
+export function restore(saved: unknown): Attempts {
+  if (!isObject(saved)) return {};
+  return Object.fromEntries(
+    Object.entries(saved)
+      .filter((entry): entry is [string, Record<string, unknown>] => isObject(entry[1]))
+      .map(([id, { solved, shown, mistakes, seconds }]) => [
+        id,
+        { solved: listOf(solved), shown: listOf(shown), mistakes: countOf(mistakes), seconds: countOf(seconds) },
+      ]),
+  );
+}
+
 export function reduce(state: Attempts, action: Action): Attempts {
   if (action.type === 'restart-all') return {};
   const attempt = state[action.activity] ?? EMPTY;
@@ -51,7 +70,7 @@ interface Progress {
 const ProgressContext = createContext<Progress | null>(null);
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
-  const [attempts, dispatch] = useReducer(reduce, undefined, () => load<Attempts>(KEY, {}));
+  const [attempts, dispatch] = useReducer(reduce, undefined, () => restore(load<unknown>(KEY, {})));
   useEffect(() => save(KEY, attempts), [attempts]);
   const value = useMemo(() => ({ attempts, dispatch }), [attempts]);
   return <ProgressContext value={value}>{children}</ProgressContext>;

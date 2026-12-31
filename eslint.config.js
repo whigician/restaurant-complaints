@@ -19,6 +19,8 @@ export default tseslint.config(
     rules: {
       // Lengths and look-ups are checked where it matters; "!" marks the ones that cannot fail.
       '@typescript-eslint/no-non-null-assertion': 'off',
+      // A function with more branches than this should be split.
+      complexity: ['error', 20],
     },
   },
   {

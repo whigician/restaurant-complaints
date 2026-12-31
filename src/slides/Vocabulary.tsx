@@ -1,5 +1,5 @@
 import { Ear, GraduationCap, ListMusic, RotateCcw, Square, Volume2 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useIsPresent } from 'motion/react';
 import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { VocabularyPicture } from '../art/Vocabulary.tsx';
 import { lesson } from '../content/lesson.ts';
@@ -162,13 +162,14 @@ function Find({ onNext }: { onNext: () => void }) {
   const queue = useMemo(() => shuffle(words, `queue-${round}`), [round]);
   const target = queue.find((word) => !activity.solved.has(word.id));
   const targetId = target?.id;
+  const present = useIsPresent();
 
-  // Say each new word by itself, after a beat so the last answer can land.
+  // Say each new word by itself, after a beat so the last answer can land. Not when the learner is leaving.
   useEffect(() => {
-    if (!targetId) return;
+    if (!targetId || !present) return;
     const timer = setTimeout(() => speak(words.find((word) => word.id === targetId)!), 950);
     return () => clearTimeout(timer);
-  }, [targetId, speak]);
+  }, [targetId, present, speak]);
 
   const pick = (word: VocabularyItem) => {
     if (!target || activity.solved.has(word.id)) return;
