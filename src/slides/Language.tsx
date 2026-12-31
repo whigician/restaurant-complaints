@@ -11,7 +11,7 @@ import type { Voice } from '../lib/voice.ts';
 import { useEntrance } from '../motion/Entrance.tsx';
 import { paper, settle, travel } from '../motion/springs.ts';
 import { useArrival } from '../motion/useArrival.ts';
-import type { SlideProps } from '../reader/Reader.tsx';
+import type { SlideProps } from '../reader/types.ts';
 import { Button } from '../ui/Button.tsx';
 import { Tick } from '../ui/Marks.tsx';
 import { Bars } from '../ui/SpeakButton.tsx';

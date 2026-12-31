@@ -369,8 +369,31 @@
   }
 }
 
+/* Small phones held sideways: height is precious, so everything stays in one low bar. */
+@media (min-width: 600px) and (max-width: 719px) and (max-height: 479px) {
+  .bar {
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    padding: 0.25rem 0.75rem;
+  }
+  .brand {
+    gap: 0.5rem;
+  }
+  .mark {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .name {
+    font-size: 0.9375rem;
+    white-space: normal;
+  }
+  .unit {
+    display: none;
+  }
+}
+
 /* Phone: paging moves to the bottom dock. */
-@media (max-width: 719px) {
+@media (max-width: 599px), (max-width: 719px) and (min-height: 480px) {
   .bar {
     grid-template-columns: 1fr auto;
     min-height: 3.75rem;
@@ -398,6 +421,36 @@
   }
   .pager button {
     min-height: 3rem;
+  }
+}
+
+/* The smallest phones: the same bars, a little tighter. */
+@media (max-width: 359px) {
+  .bar {
+    padding-left: 0.75rem;
+  }
+  .brand {
+    gap: 0.5rem;
+  }
+  .name {
+    font-size: 1rem;
+  }
+  .unit {
+    font-size: 0.8125rem;
+  }
+  .pager button {
+    font-size: 1rem;
+  }
+  .count {
+    min-width: 0;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+  .previous {
+    padding: 0 0.75rem 0 0.375rem;
+  }
+  .next {
+    padding: 0 0.375rem 0 0.875rem;
   }
 }
 

@@ -23,6 +23,8 @@ export interface ClipControls {
   setRate: (rate: number) => void;
   /** Go straight to the end of the clip. */
   finish: () => void;
+  /** Go on in the other version. */
+  change: (version: ClipVersion) => void;
   /** Throw the player away, e.g. to try again after an error. */
   reset: () => void;
 }
@@ -72,22 +74,24 @@ export function useClip(
     setStatus('idle');
   }, []);
 
-  // Changing version keeps your place but needs a new player.
-  useEffect(() => reset, [version, reset]);
+  useEffect(() => reset, [reset]);
 
-  const open = useCallback((): ClipDriver | null => {
-    if (driver.current) return driver.current;
-    const onStatus = (next: ClipStatus) => {
-      if (next === 'ended') conclude();
-      else setStatus((now) => (now === 'ended' && next === 'paused' ? now : next));
-    };
-    if (version === 'video' && !host.current) return null;
-    driver.current =
-      version === 'video' ? createYouTubeDriver(clip, host.current!, onStatus) : createAudioDriver(clip, onStatus);
-    driver.current.seek(position.current);
-    driver.current.setRate(rate);
-    return driver.current;
-  }, [clip, conclude, host, rate, version]);
+  const open = useCallback(
+    (which = version): ClipDriver | null => {
+      if (driver.current) return driver.current;
+      const onStatus = (next: ClipStatus) => {
+        if (next === 'ended') conclude();
+        else setStatus((now) => (now === 'ended' && next === 'paused' ? now : next));
+      };
+      if (which === 'video' && !host.current) return null;
+      driver.current =
+        which === 'video' ? createYouTubeDriver(clip, host.current!, onStatus) : createAudioDriver(clip, onStatus);
+      driver.current.seek(position.current);
+      driver.current.setRate(rate);
+      return driver.current;
+    },
+    [clip, conclude, host, rate, version],
+  );
 
   const play = useCallback(() => {
     holding.current = false;
@@ -97,7 +101,24 @@ export function useClip(
     player?.play();
   }, [duration, move, open]);
 
-  const pause = useCallback(() => driver.current?.pause(), []);
+  /** The other version, at the same moment: what was playing plays on, what was paused shows its picture. */
+  const change = useCallback(
+    (next: ClipVersion) => {
+      const goesOn = status === 'playing' || status === 'loading' || status === 'failed';
+      reset();
+      if (status === 'ended') move(0);
+      const player = open(next);
+      if (goesOn) player?.play();
+      else if (next === 'video') player?.show();
+    },
+    [status, reset, move, open],
+  );
+
+  /** A video that has not started is only a black box. Put away, it leaves the drawing in its place. */
+  const pause = useCallback(() => {
+    if (driver.current && !driver.current.started()) reset();
+    else driver.current?.pause();
+  }, [reset]);
 
   const seek = useCallback(
     (seconds: number) => {
@@ -151,5 +172,5 @@ export function useClip(
     return timing ? { id, timing, now: () => (driver.current?.now() ?? 0) - at } : null;
   }, [heard, id, at]);
 
-  return { status, time, duration, rate, line, voice, play, pause, seek, setRate, finish, reset };
+  return { status, time, duration, rate, line, voice, play, pause, seek, setRate, finish, change, reset };
 }

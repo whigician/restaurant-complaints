@@ -14,10 +14,24 @@ describe('the reader', () => {
     const user = open(5);
     expect(await screen.findByRole('heading', { name: 'New vocabulary', level: 2 })).toBeVisible();
     await user.click(screen.getAllByRole('button', { name: 'Next slide' })[0]!);
-    expect(await screen.findByRole('heading', { name: 'Apologies in a restaurant' })).toBeVisible();
+    const title = await screen.findByRole('heading', { name: 'Apologies in a restaurant' });
+    await waitFor(() => expect(title).toHaveFocus());
     expect(window.location.search).toBe('?slide=6');
     await user.keyboard('{ArrowLeft}');
     expect(window.location.search).toBe('?slide=5');
+  });
+
+  it('leaves drawing with Escape or Done, and goes back to the pencil', async () => {
+    const user = open(5);
+    const pencil = await screen.findByTitle('Draw on the slide');
+    await user.click(pencil);
+    expect(screen.getByRole('toolbar', { name: 'Drawing tools' })).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
+    await user.click(pencil);
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
+    expect(pencil).toHaveFocus();
   });
 });
 
@@ -31,6 +45,38 @@ describe('matching', () => {
     await user.click(screen.getByRole('button', { name: 'Next complaint' }));
     // The next complaint is read out, so its button offers to stop it.
     expect(screen.getByRole('button', { name: /^Stop: Your dog keeps barking/ })).toBeInTheDocument();
+  });
+});
+
+describe('keyboard focus', () => {
+  it('stays with the learner through a whole matching exercise', async () => {
+    const user = open(2);
+    const replies = [
+      /lower the music/,
+      /keep the dog inside/,
+      /check the problem/,
+      /park somewhere else/,
+      /finish before 8/,
+    ];
+    for (const [index, reply] of replies.entries()) {
+      (await screen.findByRole('button', { name: reply })).focus();
+      await user.keyboard('{Enter}');
+      const next = await screen.findByRole('button', { name: index < 4 ? 'Next complaint' : /^Go on to/ });
+      await waitFor(() => expect(next).toHaveFocus());
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(document.body).not.toHaveFocus());
+    }
+  });
+
+  it('moves to the next order when the button that opened it leaves', async () => {
+    const user = open(7);
+    (await screen.findByRole('button', { name: 'Show answer' })).focus();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Next order' })).toHaveFocus());
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(document.body).not.toHaveFocus());
+    await user.tab();
+    expect(document.activeElement).toHaveAccessibleName(/, place 1 of/);
   });
 });
 

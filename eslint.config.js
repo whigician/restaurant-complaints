@@ -22,6 +22,13 @@ export default tseslint.config(
     },
   },
   {
+    // With type information: also catches forgotten promises and values without a type.
+    files: ['src/**/*.{ts,tsx}'],
+    extends: [...tseslint.configs.recommendedTypeChecked],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
+  },
+  {
     files: ['src/**/*.tsx'],
     // Contexts live next to their hooks in these folders.
     ignores: ['src/**/*.test.tsx', 'src/lib/*', 'src/motion/*', 'src/slides/registry.tsx'],

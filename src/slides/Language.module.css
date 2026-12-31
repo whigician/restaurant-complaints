@@ -277,6 +277,13 @@
   }
 }
 
+/* Small phones held sideways: narrow panels have longer lists, and the page scrolls. */
+@container stage (width < 47.5rem) and (aspect-ratio > 1) {
+  .language {
+    min-height: 38rem;
+  }
+}
+
 /* Portrait screens show one panel at a time, chosen with the tabs. */
 @container stage (aspect-ratio < 1) {
   .language {

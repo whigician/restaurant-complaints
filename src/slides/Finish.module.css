@@ -214,6 +214,19 @@
   }
 }
 
+/* Small phones held sideways: the title and the close button share the top line. */
+@media (max-width: 719px) and (min-aspect-ratio: 1/1) {
+  .close {
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .words h2 {
+    font-size: 1.875rem;
+  }
+}
+
 @media (max-aspect-ratio: 1/1) {
   .layout {
     grid-template-columns: minmax(0, 1fr);

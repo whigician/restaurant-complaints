@@ -273,7 +273,8 @@
 }
 
 .bill li b {
-  flex: none;
+  flex: 0 1 auto;
+  text-align: right;
   font-weight: 700;
   color: var(--good);
 }

@@ -330,6 +330,11 @@
   border-radius: 1rem;
 }
 
+/* The steam and food are drawn far above the plate. They must not catch a press meant for the button behind them. */
+.counter svg {
+  pointer-events: none;
+}
+
 .counter button:focus-visible {
   outline: 3px solid #2b1433;
   outline-offset: 2px;
@@ -445,6 +450,9 @@
   }
   .lamps {
     height: clamp(2.5rem, 9cqh, 3.75rem);
+  }
+  .served {
+    padding-bottom: 0.625rem;
   }
 }
 

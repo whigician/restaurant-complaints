@@ -4,7 +4,7 @@ import speech from '../content/speech.json';
  * When every word of a clip is said, and what the mouth does meanwhile. The numbers come from
  * the voice model itself (scripts/time-voices.py), so lips and lit words match the sound exactly.
  */
-export interface Timing {
+interface Timing {
   /** Start and end of each word in turn, in seconds from the start of the line. */
   words: readonly number[];
   /** One mouth shape for every 40 ms, lettered A to H and X as animators do. */

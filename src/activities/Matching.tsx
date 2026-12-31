@@ -63,7 +63,6 @@ export function Matching({ set, offer = Infinity, current, onCurrent, finished, 
   const [dragging, setDragging] = useState<string | null>(null);
   /** Where the card with the right reply was, so the reply can come from there. */
   const [flown, setFlown] = useState<{ pair: string; from?: Place } | null>(null);
-  const next = useRef<HTMLButtonElement>(null);
 
   const sensors = useSensors(
     // A short press counts as choosing. Moving starts a drag; on touch, holding does, so a swipe still scrolls.
@@ -90,7 +89,6 @@ export function Matching({ set, offer = Infinity, current, onCurrent, finished, 
       if (open.length === 1) fanfare();
       else ding();
       speak(pair.reply);
-      requestAnimationFrame(() => next.current?.focus({ preventScroll: true }));
     } else {
       activity.miss();
       thud();
@@ -140,7 +138,7 @@ export function Matching({ set, offer = Infinity, current, onCurrent, finished, 
       <div className={css.matching}>
         <Scoreboard activity={activity} />
 
-        <div className={css.talk} key={pair.id}>
+        <div className={css.talk} key={pair.id} data-focus={solved ? undefined : true} tabIndex={-1}>
           <Asked>
             <Bubble look="ask" tail="left" who={set.promptName} line={pair.prompt} />
           </Asked>
@@ -177,7 +175,7 @@ export function Matching({ set, offer = Infinity, current, onCurrent, finished, 
                   </div>
                 </div>
               ) : (
-                <Button ref={next} look="primary" size="l" iconAfter={<ArrowRight aria-hidden="true" />} onClick={goOn}>
+                <Button data-focus look="primary" size="l" iconAfter={<ArrowRight aria-hidden="true" />} onClick={goOn}>
                   {set.next}
                 </Button>
               )}

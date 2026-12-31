@@ -9,7 +9,7 @@ import { Customer, Waiter } from './people/Couple.tsx';
 import type { CustomerStance, WaiterStance } from './people/poses.ts';
 import css from './Restaurant.module.css';
 
-export type Shot = 'wide' | 'waiter' | 'customer' | 'plate';
+type Shot = 'wide' | 'waiter' | 'customer' | 'plate';
 export type Speaker = 'waiter' | 'customer';
 
 /** One moment in the restaurant. The conversation moves the scene from each to the next. */

@@ -39,7 +39,7 @@ export interface Pose {
   sway: number;
 }
 
-export type Joint = keyof Pose;
+type Joint = keyof Pose;
 
 export const REST: Pose = {
   lean: 0,
@@ -99,7 +99,7 @@ const FEEL: Record<Joint, readonly [stiffness: number, damping: number]> = {
 /** How far the head hangs from upright. */
 export const headAngle = ({ tilt, lean }: Pose) => tilt + lean * 0.65;
 
-export const JOINTS = Object.keys(FEEL) as Joint[];
+const JOINTS = Object.keys(FEEL) as Joint[];
 
 export class Rig {
   readonly at: Pose;

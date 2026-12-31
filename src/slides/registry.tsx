@@ -1,7 +1,8 @@
 import { lazy, type ComponentType } from 'react';
 import { lesson } from '../content/lesson.ts';
 import type { SlideId } from '../content/types.ts';
-import type { SlideProps } from '../reader/Reader.tsx';
+import type { ActivitySize } from '../lib/Progress.tsx';
+import type { SlideProps } from '../reader/types.ts';
 import { Cover } from './Cover.tsx';
 
 const load = {
@@ -35,7 +36,7 @@ export function preloadSlides(): void {
 const { matchSets, video, vocabulary, phraseGroups, orderSets } = lesson;
 
 /** What counts as finishing each slide. */
-export const ACTIVITIES: Record<SlideId, { id: string; total: number }[]> = {
+export const ACTIVITIES: Record<SlideId, ActivitySize[]> = {
   cover: [],
   'warm-up': matchSets.map((set) => ({ id: `match-${set.id}`, total: set.pairs.length })),
   watch: [{ id: 'watch', total: 1 }],

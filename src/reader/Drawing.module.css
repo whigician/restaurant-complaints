@@ -92,8 +92,15 @@
   }
   .ink,
   .tool {
-    width: 2.375rem;
+    /* They share what the bar has left, so "Done" always fits. */
+    flex: 0 1 2.375rem;
+    min-width: 0;
     height: 2.75rem;
+  }
+  .tools .finish {
+    flex: none;
+    margin-left: 0.25rem;
+    padding-inline: 0.9375rem;
   }
   .rule {
     display: none;

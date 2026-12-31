@@ -11,7 +11,7 @@ import { useSpeech } from '../lib/Speech.tsx';
 import { useEntrance } from '../motion/Entrance.tsx';
 import { paper, settle, travel } from '../motion/springs.ts';
 import { useTilt } from '../motion/useTilt.ts';
-import type { SlideProps } from '../reader/Reader.tsx';
+import type { SlideProps } from '../reader/types.ts';
 import { Burst } from '../ui/Burst.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Scoreboard } from '../ui/Scoreboard.tsx';
@@ -195,6 +195,7 @@ function Find({ onNext }: { onNext: () => void }) {
       <div className={css.bar}>
         {target ? (
           <Button
+            data-focus
             look="primary"
             size="l"
             icon={speaking === target.id ? <Bars /> : <Volume2 aria-hidden="true" />}
@@ -210,7 +211,7 @@ function Find({ onNext }: { onNext: () => void }) {
             transition={settle}
           >
             <p>You found all ten.</p>
-            <Button look="primary" onClick={onNext}>
+            <Button data-focus look="primary" onClick={onNext}>
               Learn the expressions
             </Button>
             <Button look="quiet" icon={<RotateCcw aria-hidden="true" />} onClick={again}>
@@ -231,7 +232,9 @@ function Find({ onNext }: { onNext: () => void }) {
                 data-found={found || undefined}
                 data-missed={missed.includes(word.id) || undefined}
                 aria-label={found ? `${word.text}, found` : `Picture ${index + 1}`}
-                disabled={found || !target}
+                // Not `disabled`: a card that was just found keeps the learner's place in the grid.
+                aria-disabled={found || undefined}
+                disabled={!target}
                 onClick={() => pick(word)}
               >
                 <span className={css.picture}>

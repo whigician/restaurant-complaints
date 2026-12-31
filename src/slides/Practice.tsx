@@ -1,9 +1,9 @@
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
-import { WordOrder } from '../activities/WordOrder.tsx';
+import { WordOrder } from '../activities/word-order/WordOrder.tsx';
 import { lesson } from '../content/lesson.ts';
 import { useProgress } from '../lib/Progress.tsx';
-import type { SlideProps } from '../reader/Reader.tsx';
+import type { SlideProps } from '../reader/types.ts';
 import { Button } from '../ui/Button.tsx';
 import { Tabs } from '../ui/Tabs.tsx';
 
@@ -32,11 +32,16 @@ export default function Practice({ onNext }: SlideProps) {
       }
       finished={
         next ? (
-          <Button look="primary" iconAfter={<ArrowRight aria-hidden="true" />} onClick={() => setCurrent(next.id)}>
+          <Button
+            data-focus
+            look="primary"
+            iconAfter={<ArrowRight aria-hidden="true" />}
+            onClick={() => setCurrent(next.id)}
+          >
             Go on to “{next.tab}”
           </Button>
         ) : (
-          <Button look="primary" iconAfter={<ArrowRight aria-hidden="true" />} onClick={onNext}>
+          <Button data-focus look="primary" iconAfter={<ArrowRight aria-hidden="true" />} onClick={onNext}>
             Finish the lesson
           </Button>
         )

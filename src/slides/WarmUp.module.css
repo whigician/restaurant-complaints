@@ -38,6 +38,7 @@
 .house {
   position: absolute;
   inset: 0;
+  transform: translateY(calc(var(--away) * 104%));
 }
 
 .spot {
@@ -71,12 +72,17 @@
     top: 0;
     align-self: start;
     max-height: 100cqh;
+    /* The house goes behind the tabs. */
+    z-index: 1;
+    padding-bottom: 0.625rem;
+    background: var(--field);
   }
 }
 
 /*
  * Portrait: the picture becomes a camera that moves from window to window.
  * --cx, --cy: the point to look at, in the drawing's own units.
+ * --wide, --tall: how much around it has to be in view, whatever shape the picture has.
  */
 @container stage (aspect-ratio < 1) {
   .warmUp {
@@ -87,7 +93,7 @@
 
   .heading {
     width: 100%;
-    max-width: 47.5rem;
+    max-width: 54.5rem;
     padding: 1.25rem 1.25rem 0;
   }
 
@@ -96,7 +102,7 @@
   }
 
   .picture {
-    width: min(100cqw - 2.5rem, 45rem);
+    width: min(100cqw - 2.5rem, 52rem);
     height: clamp(11rem, 25cqh, 20.625rem);
     display: block;
     margin: 1rem 0 0;
@@ -106,12 +112,23 @@
   }
 
   .building {
-    --scale: calc(var(--zoom) * var(--lens, 1));
+    /* The size of one unit of the drawing on the screen. */
+    --unit: min(100cqw / var(--wide), 100cqh / var(--tall));
+    /* The room beside the house. Below zero when the house is wider than the picture. */
+    --room: calc(100cqw - 490 * var(--unit));
+    /* The camera stops at the walls. A house that fits completely stands in the middle. */
+    --x: clamp(min(var(--room), var(--room) / 2), 50cqw - var(--cx) * var(--unit), max(0px, var(--room) / 2));
     position: absolute;
     inset: 0 auto auto 0;
-    width: calc(490px * var(--scale));
-    transform: translate(calc(50cqw - var(--cx) * var(--scale) * 1px), calc(50cqh - var(--cy) * var(--scale) * 1px));
-    transition: transform 0.85s var(--ease-camera);
+    width: calc(490 * var(--unit));
+    transform: translate(var(--x), calc(50cqh - var(--cy) * var(--unit)));
+    transition:
+      transform 0.85s var(--ease-camera),
+      width 0.85s var(--ease-camera);
+  }
+
+  .house {
+    transform: translateX(calc(var(--away) * var(--side) * max(100cqw, 490 * var(--unit))));
   }
 
   .spot {
@@ -119,17 +136,18 @@
   }
 
   .work {
-    max-width: 47.5rem;
+    max-width: 54.5rem;
     padding: 1rem 1.25rem 1.75rem;
   }
 }
 
 @container stage (aspect-ratio < 1) and (width > 40rem) {
-  .picture {
-    height: clamp(11rem, 100cqh - 52rem, 20.625rem);
+  /* The title fits on one line, which leaves more height for the picture. */
+  .heading h2 {
+    font-size: min(4.7cqw, 2.875rem);
   }
-  .building {
-    --lens: 1.75;
+  .picture {
+    height: clamp(14rem, 100cqh - 49rem, 28rem);
   }
 }
 
@@ -143,13 +161,19 @@
     font-size: 1.5rem;
   }
   .picture {
-    height: clamp(5rem, 14cqh, 9rem);
+    height: clamp(7.5rem, 20cqh, 11rem);
     margin-top: 0.75rem;
-  }
-  .building {
-    --lens: 0.72;
   }
   .work {
     padding-block: 0.625rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .building {
+    transition: none;
+  }
+  .house {
+    transform: none;
   }
 }

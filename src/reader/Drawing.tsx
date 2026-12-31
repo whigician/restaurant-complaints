@@ -1,6 +1,15 @@
 import { Eraser, Highlighter, Trash2, Undo2 } from 'lucide-react';
 import { getStroke } from 'perfect-freehand';
-import { useCallback, useMemo, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { Button } from '../ui/Button.tsx';
 import css from './Drawing.module.css';
 import { DrawingContext, useDrawing, type DrawingState, type Point, type Stroke, type Tool } from './useDrawing.ts';
@@ -31,7 +40,7 @@ function outline({ points, marker }: Pick<Stroke, 'points' | 'marker'>): string 
     marker ? { size: 26, thinning: 0, smoothing: 0.7 } : { size: 7, thinning: 0.45, smoothing: 0.6 },
   );
   if (shape.length === 0) return '';
-  return `M${shape.map(([x, y]) => `${x!.toFixed(1)} ${y!.toFixed(1)}`).join('L')}Z`;
+  return `M${shape.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`;
 }
 
 /** The sheet of glass over one slide. It scrolls with the slide, so marks stay where they were made. */
@@ -88,9 +97,10 @@ export function DrawingSheet({ slide }: { slide: string }) {
       aria-label="Drawing on this slide"
       role="img"
       onPointerDown={active ? start : undefined}
-      onPointerMove={active ? move : undefined}
-      onPointerUp={active ? end : undefined}
-      onPointerCancel={active ? end : undefined}
+      // Not tied to `active`: a line in progress may still finish after Escape.
+      onPointerMove={move}
+      onPointerUp={end}
+      onPointerCancel={end}
     >
       {all.map((stroke) => (
         <svg
@@ -109,12 +119,36 @@ export function DrawingSheet({ slide }: { slide: string }) {
 
 export function DrawingTools({ slide }: { slide: string }) {
   const { active, setActive, tool, setTool, strokes, edit } = useDrawing();
+  const bar = useRef<HTMLDivElement>(null);
+
+  const close = useCallback(() => {
+    if (bar.current?.contains(document.activeElement)) {
+      // Back to the button that started it: the pencil, or the menu where the pencil has no room. A hidden one refuses.
+      const openers = document.querySelectorAll<HTMLElement>('[data-opens-drawing]');
+      for (const opener of openers) {
+        opener.focus();
+        if (document.activeElement === opener) break;
+      }
+    }
+    setActive(false);
+  }, [setActive]);
+
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (event: KeyboardEvent) => {
+      // An open menu, teacher cue or dialog takes Escape for itself.
+      if (event.key === 'Escape' && !document.querySelector(':popover-open, dialog[open]')) close();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [active, close]);
+
   if (!active) return null;
   const empty = !strokes[slide]?.length;
   const color = tool.kind === 'eraser' ? INKS[0].value : tool.color;
 
   return (
-    <div role="toolbar" aria-label="Drawing tools" className={css.tools}>
+    <div ref={bar} role="toolbar" aria-label="Drawing tools" className={css.tools}>
       {INKS.map((ink) => (
         <button
           key={ink.value}
@@ -163,7 +197,7 @@ export function DrawingTools({ slide }: { slide: string }) {
       >
         <Trash2 aria-hidden="true" />
       </button>
-      <Button look="primary" onClick={() => setActive(false)}>
+      <Button look="primary" className={css.finish} onClick={close}>
         Done
       </Button>
     </div>

@@ -8,7 +8,7 @@ import { Tick } from '../ui/Marks.tsx';
 import { Roll } from '../ui/Roll.tsx';
 import css from './SlideRail.module.css';
 
-export interface SlideState {
+interface SlideState {
   solved: number;
   total: number;
   done: boolean;

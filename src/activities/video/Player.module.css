@@ -462,9 +462,10 @@
   .play {
     margin-right: 2px;
   }
-  /* Shares its line with the button beside it. */
+  /* Too wide for the first line on purpose: it always shares the second one with the button beside it. */
   .credit {
     order: 1;
+    flex: 1 1 62%;
     padding-left: 0.375rem;
     font-size: 0.8125rem;
   }
@@ -482,12 +483,28 @@
   }
 }
 
-@container player (width < 22.5rem) {
+@container player (width < 28rem) {
   .credit {
-    padding-left: 0.375rem;
-    font-size: 0.8125rem;
+    flex-basis: 50%;
+  }
+}
+
+@container player (width < 22.5rem) {
+  /* A longer line, so there is room to press each question. */
+  .timeline {
+    flex-basis: calc(100% - 0.875rem);
+    margin-inline: 0.4375rem;
+  }
+  .credit {
+    flex-basis: 40%;
   }
   .credit svg {
+    display: none;
+  }
+}
+
+@container player (width < 20rem) {
+  .version svg {
     display: none;
   }
 }

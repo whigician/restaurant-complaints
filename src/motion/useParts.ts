@@ -10,7 +10,7 @@ export function useParts(root: RefObject<SVGElement | null>): RefObject<Parts> {
   const parts = useRef<Parts>({});
   useLayoutEffect(() => {
     const found = root.current?.querySelectorAll<SVGElement>('[data-part]') ?? [];
-    parts.current = Object.fromEntries(Array.from(found, (part) => [part.dataset['part'], part]));
+    parts.current = Object.fromEntries(Array.from(found, (part) => [part.dataset['part']!, part] as const));
   }, [root]);
   return parts;
 }

@@ -2,32 +2,48 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lesson } from '../../content/lesson.ts';
 import type { ClipDriver, ClipStatus } from './drivers.ts';
-import { useClip } from './useClip.ts';
+import { useClip, type ClipVersion } from './useClip.ts';
 
 /** A player whose clock the test moves by hand. */
 const fake = vi.hoisted(() => ({
   now: 0,
   report: undefined as unknown as (status: ClipStatus) => void,
+  asked: [] as string[],
 }));
 
-vi.mock('./drivers.ts', () => ({
-  createAudioDriver: (_: unknown, onStatus: (status: ClipStatus) => void): ClipDriver => {
-    fake.report = onStatus;
-    return {
-      play: () => onStatus('playing'),
-      pause: () => onStatus('paused'),
-      seek: (seconds) => {
-        fake.now = seconds;
-      },
-      setRate: () => undefined,
-      now: () => fake.now,
-      destroy: () => undefined,
+vi.mock('./drivers.ts', () => {
+  const create =
+    (name: string) =>
+    (onStatus: (status: ClipStatus) => void): ClipDriver => {
+      fake.report = onStatus;
+      return {
+        play: () => {
+          fake.asked.push(`${name} plays at ${fake.now}`);
+          onStatus('playing');
+        },
+        pause: () => onStatus('paused'),
+        show: () => {
+          fake.asked.push(`${name} shows ${fake.now}`);
+          onStatus('paused');
+        },
+        seek: (seconds) => {
+          fake.now = seconds;
+        },
+        setRate: () => undefined,
+        now: () => fake.now,
+        started: () => true,
+        destroy: () => undefined,
+      };
     };
-  },
-}));
+  return {
+    createAudioDriver: (_: unknown, onStatus: (status: ClipStatus) => void) => create('cartoon')(onStatus),
+    createYouTubeDriver: (_: unknown, _host: unknown, onStatus: (status: ClipStatus) => void) =>
+      create('video')(onStatus),
+  };
+});
 
 const clip = lesson.video;
-const host = { current: null };
+const host = { current: document.createElement('div') };
 
 function setup(onPass = vi.fn<(from: number, to: number) => number | undefined>()) {
   const view = renderHook(() => useClip(clip, 'cartoon', host, onPass));
@@ -44,6 +60,7 @@ function setup(onPass = vi.fn<(from: number, to: number) => number | undefined>(
 beforeEach(() => {
   vi.useFakeTimers();
   fake.now = 0;
+  fake.asked = [];
 });
 afterEach(() => vi.useRealTimers());
 
@@ -80,5 +97,28 @@ describe('the clip', () => {
     expect(view.result.current.status).toBe('ended');
     act(() => view.result.current.play());
     expect(view.result.current.time).toBe(0);
+  });
+
+  it('keeps its place in the other version, playing or paused', () => {
+    const { result, rerender } = renderHook(
+      ({ version }: { version: ClipVersion }) => useClip(clip, version, host, () => undefined),
+      { initialProps: { version: 'cartoon' } },
+    );
+    const swap = (version: ClipVersion) => {
+      act(() => result.current.change(version));
+      rerender({ version });
+    };
+    expect(fake.asked).toEqual([]);
+
+    act(() => result.current.seek(20));
+    swap('video');
+    expect(fake.asked).toEqual(['video shows 20']);
+    expect(result.current.status).toBe('paused');
+
+    act(() => result.current.play());
+    swap('cartoon');
+    expect(fake.asked.at(-1)).toBe('cartoon plays at 20');
+    swap('video');
+    expect(fake.asked.at(-1)).toBe('video plays at 20');
   });
 });

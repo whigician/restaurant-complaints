@@ -19,7 +19,7 @@ import type { Lesson, SlideMeta } from '../content/types.ts';
 import { Roll } from '../ui/Roll.tsx';
 import css from './TopBar.module.css';
 
-export interface ReaderSettings {
+interface ReaderSettings {
   drawing: boolean;
   onDrawing: () => void;
   dark: boolean;
@@ -29,7 +29,7 @@ export interface ReaderSettings {
   fullscreen: { active: boolean; toggle: () => void; supported: boolean };
 }
 
-export interface Paging {
+interface Paging {
   index: number;
   count: number;
   onPrevious: () => void;
@@ -124,6 +124,7 @@ export function TopBar({ lesson, slide, settings, paging, onSlides }: TopBarProp
               type="button"
               className={css.icon}
               data-tool={tool.id}
+              data-opens-drawing={tool.id === 'draw' || undefined}
               aria-label={tool.label}
               title={tool.label}
               aria-pressed={tool.on}
@@ -142,6 +143,7 @@ export function TopBar({ lesson, slide, settings, paging, onSlides }: TopBarProp
           type="button"
           className={`${css.icon} ${css.more}`}
           aria-label="Reader tools"
+          data-opens-drawing
           popoverTarget="reader-tools"
         >
           <Ellipsis />

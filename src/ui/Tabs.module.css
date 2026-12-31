@@ -68,7 +68,18 @@
   }
 }
 
+/* The count goes under the label where the switch has half a narrow screen, or a very small phone. */
+@container stage (width < 54rem) and (aspect-ratio > 1) {
+  .tabs button:has(.detail) {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
 @container stage (width < 23.5rem) {
+  .tabs button {
+    padding-inline: 0.375rem;
+  }
   .tabs button:has(.detail) {
     flex-direction: column;
     gap: 2px;

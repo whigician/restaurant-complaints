@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore, type RefObject } from 'react';
 import { load, save } from '../lib/storage.ts';
 
 /**
@@ -89,4 +89,49 @@ export function useArrowKeys(onPrevious: () => void, onNext: () => void) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onPrevious, onNext]);
+}
+
+/**
+ * Many buttons here leave once they are pressed ("Show answer", "Next order"). Keyboard focus would leave with them
+ * and start again at the top of the page. This puts it on the nearest place marked with `data-focus` instead.
+ */
+export function useKeepFocus(area: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const root = area.current;
+    if (!root) return;
+    /** What surrounds the focused element, from the inside out. Remembered, because a removed element has no parents. */
+    let around: Element[] = [];
+
+    const onFocus = ({ target }: FocusEvent) => {
+      around = [];
+      if (!(target instanceof Element) || !root.contains(target)) return;
+      for (let at = target.parentElement; at && at !== root.parentElement; at = at.parentElement) around.push(at);
+    };
+    // Pressing an empty spot lets go of focus on purpose.
+    const onPress = ({ target }: PointerEvent) => {
+      if (target instanceof Element && !target.closest('button, a, input')) around = [];
+    };
+    const onChange = () => {
+      const active = document.activeElement;
+      if (active && active !== document.body && !active.matches(':disabled') && !active.closest('[inert]')) return;
+      for (const place of around) {
+        if (!place.isConnected) continue;
+        for (const mark of place.querySelectorAll<HTMLElement>('[data-focus]')) {
+          if (mark.closest('[inert]')) continue;
+          mark.focus({ preventScroll: true });
+          if (document.activeElement === mark) return;
+        }
+      }
+    };
+
+    const observer = new MutationObserver(onChange);
+    observer.observe(root, { subtree: true, childList: true, attributeFilter: ['disabled', 'inert'] });
+    document.addEventListener('focusin', onFocus);
+    document.addEventListener('pointerdown', onPress, true);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('focusin', onFocus);
+      document.removeEventListener('pointerdown', onPress, true);
+    };
+  }, [area]);
 }

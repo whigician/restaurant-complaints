@@ -67,13 +67,13 @@ interface QuestionBase {
   short: string;
 }
 
-export interface ChoiceQuestion extends QuestionBase {
+interface ChoiceQuestion extends QuestionBase {
   kind: 'choice';
   options: string[];
   answer: number;
 }
 
-export interface BlankQuestion extends QuestionBase {
+interface BlankQuestion extends QuestionBase {
   kind: 'blank';
   /** Text on either side of the gap. */
   before: string;
@@ -81,7 +81,7 @@ export interface BlankQuestion extends QuestionBase {
   accept: string[];
 }
 
-export interface TruthQuestion extends QuestionBase {
+interface TruthQuestion extends QuestionBase {
   kind: 'truth';
   answer: boolean;
 }

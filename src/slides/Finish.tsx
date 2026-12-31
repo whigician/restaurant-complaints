@@ -7,7 +7,7 @@ import { slideProgress, useProgress } from '../lib/Progress.tsx';
 import { fanfare } from '../lib/sounds.ts';
 import { LIFT } from '../motion/jolt.ts';
 import { settle } from '../motion/springs.ts';
-import type { EndingProps } from '../reader/Reader.tsx';
+import type { EndingProps } from '../reader/types.ts';
 import { Burst } from '../ui/Burst.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Tick } from '../ui/Marks.tsx';

@@ -1,9 +1,8 @@
 import { createContext, use, useCallback, useEffect, useMemo, useReducer, type ReactNode } from 'react';
-import type { SlideId } from '../content/types.ts';
 import { load, save } from './storage.ts';
 
 /** What a learner has done in one activity. Kept outside the slides, so leaving one never loses work. */
-export interface Attempt {
+interface Attempt {
   solved: string[];
   /** Solved with "Show answer": finished, but not counted as correct. */
   shown: string[];
@@ -113,10 +112,13 @@ export function useActivity(id: string, items: readonly string[], timed = true):
   };
 }
 
-/** Which activities make up a slide, and how many items each one has. */
-export type SlideActivities = Partial<Record<SlideId, { id: string; total: number }[]>>;
+/** An activity on a slide, and how many items it has. */
+export interface ActivitySize {
+  id: string;
+  total: number;
+}
 
-export function slideProgress(attempts: Attempts, activities: { id: string; total: number }[]) {
+export function slideProgress(attempts: Attempts, activities: readonly ActivitySize[]) {
   const total = activities.reduce((sum, activity) => sum + activity.total, 0);
   const solved = activities.reduce(
     (sum, { id, total: max }) => sum + Math.min(attempts[id]?.solved.length ?? 0, max),

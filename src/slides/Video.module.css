@@ -95,6 +95,9 @@
   .video {
     height: auto;
   }
+  .video:not([data-wide]) {
+    grid-template-columns: minmax(0, 1fr) clamp(16.5rem, 42cqw, 21.25rem);
+  }
   .heading,
   .player {
     width: 100%;

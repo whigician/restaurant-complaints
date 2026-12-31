@@ -9,8 +9,8 @@ MotionGlobalConfig.skipAnimations = true;
 // What jsdom does not have. Media never really plays in tests.
 vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
 vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
-Element.prototype.scrollTo = () => undefined as never;
-Element.prototype.scrollIntoView = () => undefined as never;
+Element.prototype.scrollTo = () => undefined;
+Element.prototype.scrollIntoView = () => undefined;
 window.matchMedia = (query: string) =>
   ({
     // Tests see a wide screen with reduced motion, so slides change at once.

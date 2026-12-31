@@ -171,6 +171,13 @@
   }
 }
 
+/* On small screens the camera looks at the wall, and there is no sky to see. */
+@container stage (aspect-ratio < 1) {
+  .sky {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fumes path {
     stroke-dasharray: none;

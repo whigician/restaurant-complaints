@@ -1,5 +1,5 @@
 import { Eye, Play, RotateCcw } from 'lucide-react';
-import { AnimatePresence, motion, useAnimate, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useAnimate, useIsPresent, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from 'react';
 import type { Question } from '../../content/types.ts';
 import type { Activity } from '../../lib/Progress.tsx';
@@ -38,11 +38,13 @@ export function Printer({ children, slip }: { children: ReactNode; slip: string 
 
 function Slip({ children, ref }: { children: ReactNode; ref?: Ref<HTMLDivElement> }) {
   const at = useEntrance(0.07, 0.9);
+  const present = useIsPresent();
   const delay = at(3);
   return (
     <motion.div
       ref={ref}
       className={css.paper}
+      inert={!present}
       initial={{ y: '-104%', rotateX: -26 }}
       animate={{ y: 0, rotateX: 0 }}
       exit={{
@@ -125,7 +127,7 @@ export function QuestionTicket({
             return (
               <li key={option}>
                 <Option
-                  letter={'abc'[index]!}
+                  letter={'abc'[index]}
                   state={solved && right ? 'right' : wrong.includes(option) ? 'wrong' : undefined}
                   disabled={solved}
                   onPick={() => answer(option, right)}
@@ -286,7 +288,7 @@ export function Bill({
 }) {
   return (
     <div className={css.bill}>
-      <h3 data-bill tabIndex={-1}>
+      <h3 data-focus tabIndex={-1}>
         Your bill
       </h3>
       <ol>

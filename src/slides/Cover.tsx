@@ -7,7 +7,7 @@ import { useSpeech } from '../lib/Speech.tsx';
 import { useEntrance } from '../motion/Entrance.tsx';
 import { IMPACT, jolt } from '../motion/jolt.ts';
 import { settle } from '../motion/springs.ts';
-import type { SlideProps } from '../reader/Reader.tsx';
+import type { SlideProps } from '../reader/types.ts';
 import { Button } from '../ui/Button.tsx';
 import { Bars } from '../ui/SpeakButton.tsx';
 import { Words } from '../ui/Words.tsx';
