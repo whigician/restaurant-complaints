@@ -1,0 +1,4 @@
+.word {
+  display: inline-block;
+  transform-origin: 0 100%;
+}

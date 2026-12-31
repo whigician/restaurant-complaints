@@ -1,0 +1,22 @@
+/* A felt marker: a stroke behind the lower part of the letters, as wide as what has been said. */
+.words {
+  --stroke: 0.56em;
+}
+
+.words > span {
+  background: linear-gradient(var(--marker, #ffd45e), var(--marker, #ffd45e)) 0 78% / 0 var(--stroke) no-repeat;
+}
+
+.words > span:first-child {
+  border-radius: 0.18em 0 0 0.18em;
+}
+.words > span:last-child {
+  border-radius: 0 0.18em 0.18em 0;
+}
+
+/* When the line is over the stroke runs out of the text the way it came in: word after word. */
+.words[data-over] > span {
+  background-position-x: 100%;
+  background-size: 0 var(--stroke) !important;
+  transition: background-size calc(var(--share) * 0.36s) linear calc(var(--from) * 0.36s);
+}

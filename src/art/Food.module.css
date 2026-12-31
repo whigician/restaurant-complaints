@@ -1,0 +1,198 @@
+/* The looks at rest are what people who prefer less motion see. */
+
+.steam path {
+  opacity: 0.6;
+  stroke-dasharray: 0.42 1.6;
+  animation: wisp 3.4s linear infinite;
+}
+.steam path:nth-child(2) {
+  animation-delay: -1.3s;
+}
+.steam path:nth-child(3) {
+  animation-delay: -2.3s;
+}
+
+@keyframes wisp {
+  0% {
+    stroke-dashoffset: 0.42;
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.95;
+  }
+  62% {
+    opacity: 0.8;
+  }
+  100% {
+    stroke-dashoffset: -1.05;
+    opacity: 0;
+  }
+}
+
+.flake {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flake 7s ease-in-out infinite;
+}
+
+@keyframes flake {
+  50% {
+    transform: translateY(-5px) rotate(60deg);
+  }
+  100% {
+    transform: rotate(120deg);
+  }
+}
+
+/* Teeth chatter in short bursts, not all the time. */
+.shiver {
+  animation: shiver 4.2s linear infinite;
+}
+
+@keyframes shiver {
+  0%,
+  76%,
+  100% {
+    transform: none;
+  }
+  78%,
+  82%,
+  86%,
+  90%,
+  94% {
+    transform: translateX(-1.6px) rotate(-0.5deg);
+  }
+  80%,
+  84%,
+  88%,
+  92%,
+  97% {
+    transform: translateX(1.6px) rotate(0.5deg);
+  }
+}
+
+.landing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: land 0.62s backwards;
+}
+
+@keyframes land {
+  0% {
+    transform: translateY(-30px) rotate(-3deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  34% {
+    transform: scale(1.05, 0.9);
+    animation-timing-function: ease-out;
+  }
+  56% {
+    transform: translateY(-5px) scale(0.985, 1.03);
+    animation-timing-function: ease-in-out;
+  }
+  78% {
+    transform: scale(1.012, 0.98);
+  }
+}
+
+/* What is on the plate keeps moving after the plate has stopped. */
+.landing .food {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: jiggle 0.9s 0.18s ease-in-out;
+}
+
+@keyframes jiggle {
+  18% {
+    transform: scale(1.09, 0.86);
+  }
+  38% {
+    transform: scale(0.95, 1.09);
+  }
+  58% {
+    transform: scale(1.035, 0.96);
+  }
+  78% {
+    transform: scale(0.99, 1.02);
+  }
+}
+
+.slide {
+  animation: slide 0.75s cubic-bezier(0.16, 0.9, 0.3, 1) backwards;
+}
+
+.slosh {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: slosh 1.5s 0.25s ease-out;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-190px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes slosh {
+  15% {
+    transform: rotate(13deg);
+  }
+  35% {
+    transform: rotate(-9deg);
+  }
+  55% {
+    transform: rotate(6deg);
+  }
+  75% {
+    transform: rotate(-3deg);
+  }
+}
+
+.unroll {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: unroll 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+
+.strike {
+  stroke-dasharray: 1;
+  animation: strike 0.45s 0.85s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+
+@keyframes unroll {
+  from {
+    transform: translateY(-40px) scaleY(0.2) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+@keyframes strike {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam path {
+    stroke-dasharray: none;
+  }
+  .steam path,
+  .flake,
+  .shiver,
+  .landing,
+  .landing .food,
+  .slide,
+  .slosh,
+  .unroll,
+  .strike {
+    animation: none;
+  }
+}

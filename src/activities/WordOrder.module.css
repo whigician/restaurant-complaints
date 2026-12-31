@@ -1,0 +1,456 @@
+.kitchen {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  /* How tall the two people at the pass are, and the room each of them takes from the side. */
+  --crew: clamp(8rem, min(34cqh, 25cqw), 20rem);
+  --wall: clamp(0.5rem, 2.4cqw, 2rem);
+  --beside: calc(var(--crew) * 0.88 + var(--wall));
+  min-height: 100cqh;
+  overflow: hidden;
+}
+
+.heading {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 1.375rem;
+  padding: clamp(0.875rem, 3.8cqh, 2.125rem) clamp(1.125rem, 3.4cqw, 2.5rem) clamp(0.75rem, 2.4cqh, 1.25rem);
+}
+
+.heading h2 {
+  font-size: clamp(1.625rem, min(3.2cqw, 5.4cqh), 2.75rem);
+}
+
+.heading > :last-child {
+  flex: 1 1 14.5rem;
+  max-width: 18rem;
+  margin-left: auto;
+}
+
+/* The hood: a dark shelf the lamps hang from. */
+.lamps {
+  position: relative;
+  display: flex;
+  justify-content: space-around;
+  height: clamp(3.625rem, 15cqh, 8rem);
+  border-top: clamp(9px, 1.7cqh, 14px) solid var(--field-deep);
+}
+
+.lamps > * {
+  width: auto;
+  height: 160%;
+  flex: 0 1 18%;
+}
+
+/* Behind the tickets and the bell, in the same row of the kitchen. */
+.crew,
+.round {
+  grid-area: 3 / 1;
+}
+
+.crew {
+  align-self: end;
+  padding-inline: var(--wall);
+}
+
+.round {
+  position: relative;
+  min-width: 0;
+  display: grid;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* One steel rail; the tickets are tucked under it. */
+.rail,
+.held {
+  --ticket: clamp(1.125rem, calc((100cqw - 92px) / var(--units)), min(2.875rem, 5.4cqh));
+  --row: calc(var(--ticket) * 3.3 + 30px);
+  font: 750 var(--ticket) / 1 var(--font-display);
+}
+
+.rail {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 calc(var(--ticket) * 0.24);
+  padding: 0 clamp(0.875rem, 3cqw, 2.5rem);
+}
+
+.rail::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 3px;
+  background: repeating-linear-gradient(
+    #f4f8fa 0 5px,
+    #b4c5cf 5px 15px,
+    #7d929e 15px 18px,
+    transparent 18px var(--row)
+  );
+  pointer-events: none;
+}
+
+.place {
+  height: var(--row);
+  padding-top: 0.5625rem;
+}
+
+.place[data-dragging] .ticket {
+  opacity: 0.28;
+}
+
+.ticket {
+  --paper: #fff;
+  --tear: 0.5rem;
+  display: block;
+  height: calc(var(--ticket) * 3.1);
+  padding: calc(var(--ticket) * 0.62) calc(var(--ticket) * 0.7) 0;
+  color: #2b1433;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+  /* It hangs from the rail. The angle is worked out in useSwing.ts. */
+  transform-origin: 50% 0;
+  transition:
+    transform 0.55s var(--ease-spring),
+    --paper 0.25s;
+}
+
+.ticket:hover {
+  transform: translateY(5px);
+}
+
+.ticket:focus-visible {
+  z-index: 1;
+  outline: 4px solid #2b1433;
+  outline-offset: -4px;
+}
+
+.held {
+  display: block;
+  cursor: grabbing;
+}
+
+.held .ticket {
+  transform: translateY(12px) scale(1.07);
+  filter: drop-shadow(0 18px 14px rgb(43 20 51 / 0.35));
+}
+
+/* Green runs through the sentence in reading order. */
+.ticket[data-state='right'] {
+  --paper: #bfe8cf;
+  transition-delay: calc(var(--order) * 55ms);
+}
+.ticket[data-state='wrong'] {
+  animation: blush 0.7s;
+}
+.ticket[aria-pressed='true'] {
+  --paper: #ffd45e;
+  transform: translateY(0.875rem);
+}
+
+.rail[data-solved] .ticket {
+  transform: none;
+  cursor: default;
+  animation: cheer 0.65s calc(var(--order) * 55ms) var(--ease-spring);
+}
+
+.pass {
+  flex: 1;
+  display: grid;
+  grid-template: auto 1fr / 1fr auto 1fr;
+  align-items: end;
+  gap: 0.75rem 1.25rem;
+  padding: clamp(0.25rem, 1.6cqh, 1rem) var(--beside) 0;
+}
+
+/* The chef says it, so it is a yellow bubble. */
+.side {
+  --card: transparent;
+  --ink: #2b1433;
+  position: relative;
+  grid-column: 1 / -1;
+  align-self: start;
+  justify-self: start;
+  max-width: min(100%, 31rem);
+  padding: 0.3125rem;
+  border-radius: 1.75rem;
+  background: var(--bubble-help);
+  color: #2b1433;
+  transform-origin: -1rem 100%;
+}
+
+.side::after {
+  content: '';
+  position: absolute;
+  bottom: 0.5rem;
+  left: -0.875rem;
+  width: 1.5rem;
+  height: 1.375rem;
+  background: inherit;
+  clip-path: polygon(100% 0, 100% 78%, 0 100%);
+}
+
+.tip {
+  max-width: 23em;
+  padding: 0.5rem 1rem;
+  font-weight: 550;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.bell {
+  grid-column: 2;
+  display: grid;
+  justify-items: center;
+  width: clamp(7.5rem, 23cqh, 11.875rem);
+  min-width: max-content;
+  font: 750 1.1875rem/1 var(--font-display);
+  white-space: nowrap;
+}
+
+.bell svg {
+  order: 1;
+  width: 100%;
+  max-width: clamp(6.5rem, 21cqh, 11.875rem);
+  transition: scale 0.6s var(--ease-spring);
+  transform-origin: 50% 100%;
+}
+
+.bell span {
+  margin-bottom: 0.875rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: #2b1433;
+  color: #fff;
+}
+
+.bell:hover svg {
+  scale: 1.04;
+}
+
+.bell:active span {
+  background: #45284f;
+}
+
+.help {
+  grid-column: 3;
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  white-space: nowrap;
+}
+
+.served {
+  grid-area: 1 / 1 / -1 / -1;
+  align-self: center;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.75rem, 2.6cqh, 1.375rem);
+}
+
+.sentence {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.625rem 0.75rem 0.625rem 1.5rem;
+  border-radius: 2rem;
+  background: #fff;
+  color: #2b1433;
+  --on-bubble: #2b1433;
+  --marker: #ffd45e;
+}
+
+/* The customer says this one. */
+.sentence::after {
+  content: '';
+  position: absolute;
+  right: -0.875rem;
+  bottom: 0.625rem;
+  width: 1.5rem;
+  height: 1.375rem;
+  background: inherit;
+  clip-path: polygon(0 0, 0 78%, 100% 100%);
+}
+
+.sentence p {
+  font: 700 clamp(1.1875rem, 2.4cqw, 1.625rem)/1.2 var(--font-display);
+  text-wrap: balance;
+}
+
+.done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem 0.875rem;
+}
+
+.done p {
+  flex-basis: 100%;
+  font: 750 1.375rem/1.15 var(--font-display);
+  text-align: center;
+}
+
+/* The steel pass, with one plate for every sentence. */
+.counter {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: clamp(2px, 0.8cqw, 0.625rem);
+  height: clamp(3.875rem, 13cqh, 6.5rem);
+  padding-inline: clamp(0.5rem, 3cqw, 2.5rem);
+  background: linear-gradient(#f4f8fa 0 7px, #dce6ec 7px 62%, #b4c5cf 62%);
+}
+
+.counter li {
+  flex: 0 1 7rem;
+  min-width: 0;
+}
+
+.counter button {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 66%;
+  border-radius: 1rem;
+}
+
+.counter button:focus-visible {
+  outline: 3px solid #2b1433;
+  outline-offset: 2px;
+}
+
+.counter button[aria-current]::after {
+  content: '';
+  position: absolute;
+  bottom: -0.875rem;
+  left: 50%;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: #2b1433;
+  translate: -50% 0;
+}
+
+@keyframes blush {
+  15%,
+  55% {
+    --paper: #ffc9bd;
+  }
+}
+
+@keyframes cheer {
+  from {
+    translate: 0 1.375rem;
+  }
+}
+
+@container stage (aspect-ratio < 1) {
+  .heading {
+    padding: 1.25rem 1.25rem 1rem;
+  }
+  .heading h2 {
+    flex-basis: 100%;
+    font-size: clamp(1.75rem, 6.6cqw, 3rem);
+  }
+  .heading > :last-child {
+    flex: 1 1 18rem;
+    max-width: none;
+    margin-left: 0;
+  }
+  .lamps {
+    height: clamp(3.25rem, 9cqh, 7.5rem);
+  }
+  /* The tips and the help above, the bell between the two people below. */
+  .kitchen {
+    --crew: clamp(7.5rem, min(32cqh, 36cqw), 24rem);
+    --wall: 0px;
+  }
+  .pass {
+    grid-template: 1fr auto auto / minmax(0, 1fr);
+    justify-items: center;
+    padding-inline: 1.25rem;
+  }
+  .served {
+    align-self: end;
+    padding-bottom: calc(var(--crew) + 1.5rem);
+  }
+  .side {
+    grid-column: 1;
+    align-self: end;
+    justify-self: center;
+    margin-bottom: 0.5rem;
+    transform-origin: 20% 130%;
+  }
+  .side::after {
+    left: 18%;
+    bottom: -1rem;
+    clip-path: polygon(20% 0, 100% 0, 0 100%);
+  }
+  .sentence::after {
+    right: 18%;
+    bottom: -1rem;
+    clip-path: polygon(0 0, 80% 0, 100% 100%);
+  }
+  .help {
+    grid-area: 2 / 1;
+    align-self: start;
+    justify-content: center;
+  }
+  .bell {
+    grid-area: 3 / 1;
+    width: clamp(7rem, 30cqw, 11.875rem);
+  }
+  .bell svg {
+    max-width: clamp(7rem, 30cqw, 11.875rem);
+  }
+}
+
+@container stage (width < 40rem) {
+  .lamps > :nth-child(n + 4) {
+    display: none;
+  }
+  .lamps {
+    height: 2.75rem;
+  }
+  .counter {
+    height: 3.625rem;
+  }
+  .pass {
+    row-gap: 0.375rem;
+  }
+}
+
+/* Short laptop screens. */
+@container stage (height < 43rem) and (aspect-ratio > 1) {
+  .bell span {
+    margin-bottom: 0.5rem;
+    padding: 0.5625rem 1rem;
+    font-size: 1.0625rem;
+  }
+  .lamps {
+    height: clamp(2.5rem, 9cqh, 3.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket[data-state='wrong'],
+  .rail[data-solved] .ticket {
+    animation: none;
+  }
+}

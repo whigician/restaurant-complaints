@@ -1,0 +1,142 @@
+.cover {
+  /* The edge of the round tablecloth. The plate takes up the middle of it. */
+  --table: min(60cqw, 112cqh);
+  position: relative;
+  display: grid;
+  grid-template-columns: 46.4cqw;
+  align-items: center;
+  min-height: 100cqh;
+  overflow: clip;
+}
+
+.words {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(0.75rem, 3.2cqh, 1.75rem);
+  padding: 1.5rem 0 1.5rem clamp(1.75rem, 5cqw, 4.5rem);
+}
+
+.course {
+  font-size: clamp(1.0625rem, 1.6cqw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.title {
+  font-size: clamp(2.5rem, min(7.9cqw, 15cqh), 7rem);
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+}
+
+.word {
+  display: block;
+  white-space: nowrap;
+}
+
+.word span {
+  display: inline-block;
+}
+
+.intro {
+  max-width: 21em;
+  font-size: clamp(1.0625rem, 1.75cqw, 1.4375rem);
+  line-height: 1.42;
+}
+
+/* The cloth may run off the edge of the slide; the plate and the cutlery never do. */
+.table {
+  position: absolute;
+  top: calc(50cqh - var(--table) / 2);
+  left: 46.6cqw;
+  width: var(--table);
+  aspect-ratio: 1;
+  perspective: 75rem;
+}
+
+.plate {
+  position: absolute;
+  inset: 20% 19% 17% 18%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.plate:focus-visible {
+  outline-color: #2b1433;
+  outline-offset: 6px;
+}
+
+/* Sits on the rim, and stays in sight where the plate is taller than the screen. */
+.chip {
+  position: sticky;
+  bottom: 1rem;
+  flex: none;
+  max-width: min(80cqw, 21rem);
+  margin-bottom: -3%;
+  background: #2b1433;
+  color: #fff;
+  box-shadow: 0 4px 0 rgb(63 136 176 / 0.55);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+  --marker: #fff;
+}
+
+.chipText {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0.625rem 1.25rem 0.625rem 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.chip svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.plate:hover .chip {
+  background: #45284f;
+}
+
+.plate[data-talking] .chip {
+  background: #ffd45e;
+  color: #2b1433;
+}
+
+@container stage (aspect-ratio < 1) {
+  .cover {
+    --table: max(min(88cqw, 20rem), 56cqh);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+  }
+
+  .words {
+    width: 100%;
+    gap: clamp(0.75rem, 2.2cqh, 1.75rem);
+    padding: clamp(1.25rem, 5cqh, 4rem) clamp(1.5rem, 7cqw, 4.5rem) 0;
+  }
+
+  .title {
+    font-size: clamp(2.75rem, min(17cqw, 12cqh), 8.5rem);
+  }
+
+  .intro {
+    font-size: clamp(1.125rem, 3cqw, 1.625rem);
+  }
+
+  .table {
+    position: relative;
+    inset: auto;
+    margin: 1.8cqh 0 calc(var(--table) * -0.15);
+  }
+}

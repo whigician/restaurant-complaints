@@ -1,0 +1,109 @@
+/*
+ * One rule for depth in this lesson: a solid edge means "you can press this".
+ * Things that only show information stay flat.
+ */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: 999px;
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+  /* Down at once, back up on a spring. */
+  transition:
+    translate 0.5s var(--ease-spring),
+    box-shadow 0.5s var(--ease-spring),
+    scale 0.5s var(--ease-spring),
+    background-color 0.16s;
+}
+
+.button svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.icon {
+  display: contents;
+}
+
+/* An arrow points the way when somebody is about to go there. */
+.button:is(:hover, :focus-visible) .after svg {
+  animation: nudge 0.9s var(--ease-spring);
+}
+
+@keyframes nudge {
+  from {
+    translate: -0.45em 0;
+  }
+}
+
+.l {
+  min-height: 3.75rem;
+  padding-inline: 1.9rem;
+  font: 750 1.25rem/1.1 var(--font-display);
+}
+
+.primary,
+.paper {
+  box-shadow: 0 4px 0 var(--edge, var(--field-deep, var(--line)));
+}
+
+.primary {
+  background: var(--ink);
+  color: var(--card);
+}
+
+.paper {
+  background: var(--card);
+  color: var(--ink);
+}
+
+.quiet {
+  padding-inline: 0.9rem;
+}
+
+.quiet:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.primary:hover {
+  background: color-mix(in srgb, var(--ink) 88%, var(--card));
+}
+
+.paper:hover {
+  background: color-mix(in srgb, var(--card) 88%, var(--field, var(--mist)));
+}
+
+.primary:hover,
+.paper:hover {
+  translate: 0 -2px;
+  box-shadow: 0 6px 0 var(--edge, var(--field-deep, var(--line)));
+}
+
+.primary:active,
+.paper:active {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 var(--edge, var(--field-deep, var(--line)));
+  transition-duration: 0.07s;
+}
+
+.quiet:active {
+  scale: 0.95;
+  transition-duration: 0.07s;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  translate: none;
+  box-shadow: 0 4px 0 var(--edge, var(--field-deep, var(--line)));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button .after svg {
+    animation: none !important;
+  }
+}

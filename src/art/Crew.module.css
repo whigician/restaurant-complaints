@@ -1,0 +1,14 @@
+/* They stand behind the steel pass: what is below its edge is hidden by it. */
+.crew {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.crew svg {
+  display: block;
+  height: var(--crew);
+  aspect-ratio: 208 / 236;
+  overflow: visible;
+}

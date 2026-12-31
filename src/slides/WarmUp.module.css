@@ -1,0 +1,155 @@
+.warmUp {
+  display: grid;
+  grid-template: 'heading work' auto 'picture work' minmax(0, 1fr) / minmax(0, 0.8fr) minmax(0, 1fr);
+  min-height: 100cqh;
+  /* The street runs along the bottom edge. */
+  background: linear-gradient(var(--field-deep), var(--field-deep)) bottom / 100% 1.5rem no-repeat;
+}
+
+.heading {
+  grid-area: heading;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(0.75rem, 2cqh, 1.125rem);
+  padding: clamp(1.125rem, 3.6cqh, 2.125rem) 0 0 clamp(1.25rem, 4cqw, 3rem);
+}
+
+.heading h2 {
+  font-size: clamp(1.5rem, min(3.7cqw, 6cqh), 2.875rem);
+}
+
+/* The building fills whatever height the heading leaves. */
+.picture {
+  grid-area: picture;
+  position: relative;
+  container: picture / size;
+  display: grid;
+  place-items: end center;
+  margin: 2.125rem 0 0 1.5rem;
+}
+
+.building {
+  position: relative;
+  width: min(100cqw, 100cqh * 490 / 640);
+  aspect-ratio: 490 / 640;
+}
+
+.house {
+  position: absolute;
+  inset: 0;
+}
+
+.spot {
+  position: absolute;
+  border-radius: 0.875rem;
+}
+
+.spot:focus-visible {
+  outline: 4px solid #2b1433;
+  outline-offset: 8px;
+}
+
+.work {
+  grid-area: work;
+  width: 100%;
+  max-width: 47rem;
+  min-width: 0;
+  padding: clamp(1rem, 4cqh, 2.375rem) clamp(1.25rem, 4cqw, 3rem) 1.5rem clamp(1.5rem, 3.2cqw, 2.5rem);
+}
+
+@container stage (height < 36rem) and (aspect-ratio > 1) {
+  .work {
+    padding-block: 0.5rem 0.25rem;
+  }
+}
+
+/* Phones held sideways: the picture and heading stay put while the replies scroll. */
+@container stage (height < 27rem) and (aspect-ratio > 1) {
+  .heading {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100cqh;
+  }
+}
+
+/*
+ * Portrait: the picture becomes a camera that moves from window to window.
+ * --cx, --cy: the point to look at, in the drawing's own units.
+ */
+@container stage (aspect-ratio < 1) {
+  .warmUp {
+    grid-template: 'heading' auto 'picture' auto 'work' 1fr / minmax(0, 1fr);
+    justify-items: center;
+    background: none;
+  }
+
+  .heading {
+    width: 100%;
+    max-width: 47.5rem;
+    padding: 1.25rem 1.25rem 0;
+  }
+
+  .heading h2 {
+    font-size: clamp(1.75rem, 6.6cqw, 3rem);
+  }
+
+  .picture {
+    width: min(100cqw - 2.5rem, 45rem);
+    height: clamp(11rem, 25cqh, 20.625rem);
+    display: block;
+    margin: 1rem 0 0;
+    overflow: hidden;
+    border-radius: var(--radius-l);
+    background: #ff9e8c;
+  }
+
+  .building {
+    --scale: calc(var(--zoom) * var(--lens, 1));
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: calc(490px * var(--scale));
+    transform: translate(calc(50cqw - var(--cx) * var(--scale) * 1px), calc(50cqh - var(--cy) * var(--scale) * 1px));
+    transition: transform 0.85s var(--ease-camera);
+  }
+
+  .spot {
+    display: none;
+  }
+
+  .work {
+    max-width: 47.5rem;
+    padding: 1rem 1.25rem 1.75rem;
+  }
+}
+
+@container stage (aspect-ratio < 1) and (width > 40rem) {
+  .picture {
+    height: clamp(11rem, 100cqh - 52rem, 20.625rem);
+  }
+  .building {
+    --lens: 1.75;
+  }
+}
+
+/* Phones: a smaller window, so the complaint and its replies fit under it. */
+@container stage (aspect-ratio < 1) and (width < 40rem) {
+  .heading {
+    gap: 0.625rem;
+    padding-top: 0.875rem;
+  }
+  .heading h2 {
+    font-size: 1.5rem;
+  }
+  .picture {
+    height: clamp(5rem, 14cqh, 9rem);
+    margin-top: 0.75rem;
+  }
+  .building {
+    --lens: 0.72;
+  }
+  .work {
+    padding-block: 0.625rem 1rem;
+  }
+}

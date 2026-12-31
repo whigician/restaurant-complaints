@@ -1,0 +1,25 @@
+import react from '@vitejs/plugin-react';
+import type { Plugin } from 'vite';
+import { defineConfig } from 'vitest/config';
+
+/** Link previews need a full address for the picture. Vercel and Netlify both say where the site will live. */
+function previewImage(): Plugin {
+  const { VERCEL_PROJECT_PRODUCTION_URL: vercel, URL: netlify } = process.env;
+  const site = vercel ? `https://${vercel}` : netlify;
+  return {
+    name: 'preview-image',
+    apply: 'build',
+    transformIndexHtml: (html) => (site ? html.replace('./og.png', `${site}/og.png`) : html),
+  };
+}
+
+export default defineConfig({
+  // Relative asset paths, so the build also works from a sub-folder.
+  base: './',
+  plugins: [react(), previewImage()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test-setup.ts',
+    css: { modules: { classNameStrategy: 'non-scoped' } },
+  },
+});

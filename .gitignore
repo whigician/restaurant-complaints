@@ -1,0 +1,8 @@
+node_modules
+dist
+.DS_Store
+*.local
+.vercel
+.netlify
+audio-lines.json
+__pycache__

@@ -1,0 +1,68 @@
+# Restaurant Complaints
+
+An interactive A2 English lesson for Boston English Center: seven slides about sending back a cold plate of pasta, politely.
+
+**Live demo:** _add your link here_
+
+![The first slide: a plate of pasta on a blue checked cloth. The plate is also a speech bubble.](public/og.png)
+
+## Run it
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run check    # lint, tests, production build into dist/
+```
+
+Node 22.12 or newer. The build is a static site: import the repository in Vercel or Netlify and it works with no settings.
+
+## Approach
+
+The reader keeps its structure: top bar with Previous and Next, numbered slides on the right, drawing, dark mode, full screen, teacher cue, scoreboard, `?slide=3` links. Everything inside it follows four rules:
+
+1. **Color is temperature.** The dish arrives cold and comes back hot, so the slides run from ice blue to tomato red. The finish screen serves a hot plate only when all the work is done.
+2. **The plate is a speech bubble.** The food and the talking, in one shape.
+3. **White has the problem, yellow helps.** Complaints are white bubbles, answers are yellow ones.
+4. **A solid edge means “press me”.** Anything without one only shows information.
+
+## Decisions
+
+- **One clock, two players.** The YouTube video and a cartoon of the same dialogue sit behind the same small interface (`activities/video/drivers.ts`), so the script and the questions follow either one. If a school blocks YouTube, the lesson still works.
+- **Questions print beside the video, not on top of it.** YouTube does not allow anything over its player, and a ticket is easier to read on a phone. Each one appears between two lines, never in the middle of a sentence.
+- **Slides respond to their own space, not the window.** With container queries, hiding the slide list or turning a tablet needs no extra code. On large classroom screens everything scales up.
+- **Audio files, not the browser's voice.** Every line sounds the same on every device.
+- **A slide that cannot be downloaded does not break the lesson.** Slides load one by one. If one fails, an empty plate and a “Try again” button take its place, and the rest of the reader keeps working (`slides/SlideBoundary.tsx`).
+- **Nothing depends on dragging, color or sound alone.** Exercises also work by pressing and by keyboard, and feedback is always in words.
+
+## Motion
+
+Things are served, not faded in: they come from somewhere, have weight, and need a moment to settle.
+
+- **A tablecloth changes the slide.** It is pulled at the height where you pressed, and everything on the new slide sets off as the cloth passes it (`reader/Cloth.tsx`, `motion/Entrance.tsx`).
+- **The people are puppets, not pictures.** A pose is a set of numbers, and springs carry the joints from one pose to the next (`art/people/`).
+- **The voices drive the picture.** `content/speech.json` knows when every word and every mouth shape starts, so lips, gestures and the marker under the text follow the real recording.
+- **The kitchen answers back.** On the last slide the chef gives the tips and reacts to every check, and the customer says the finished sentence (`art/Crew.tsx`).
+- **It can be switched off.** With reduced motion set on the device, everything is simply there.
+
+## Structure
+
+```
+src/
+  content/      the whole lesson as typed data: change the words here, not in components
+  reader/       the frame around any lesson: bar, slide list, paging, drawing
+  activities/   the exercises: matching, word order, video quiz. Their content comes in as props
+  slides/       one file per slide, putting the two above together
+  art/          the illustrations, as SVG components that react to what happens; people/ has the puppets
+  motion/       how things move: springs, entrances, pendulums, journeys
+  ui/  lib/     buttons, bubbles, scoreboard; progress, speech, sounds
+```
+
+Built with React 19, TypeScript, Vite, CSS Modules, Motion and dnd kit. Tested with Vitest and Testing Library.
+
+## Content
+
+The wording is the deck's. Grammar slips in the noise dialogue are corrected, because learners copy what they read (“until it is repairs” is now “until it is repaired”), and spelling is American throughout. To change a line, edit `src/content/lesson.ts`, then rebuild its audio and its timing with the steps at the top of `scripts/synthesize.py` and `scripts/time-voices.py`.
+
+## Credits
+
+Video: [Complaining at a Restaurant](https://www.youtube.com/watch?v=xrjELw1ZKe8) by Speak English with Lingbird, shown in YouTube's own player. Voices: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). Fonts: Gabarito and Atkinson Hyperlegible Next (OFL). Icons: Lucide (ISC). Illustrations drawn for this lesson.

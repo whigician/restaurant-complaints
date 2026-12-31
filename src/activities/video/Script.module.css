@@ -1,0 +1,83 @@
+.script {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 1.625rem 1.375rem 2.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--field) 60%, white) transparent;
+}
+
+.script:focus-visible {
+  outline-offset: -5px;
+}
+
+.script li {
+  align-self: flex-start;
+  max-width: 88%;
+  transform-origin: 0 100%;
+}
+
+.script li[data-voice='waiter'] {
+  align-self: flex-end;
+  transform-origin: 100% 100%;
+}
+
+.script button {
+  --paper: var(--bubble-ask);
+  --marker: #ffd45e;
+  padding: 0.5625rem 1rem 0.6875rem;
+  border-radius: 1.25rem 1.25rem 1.25rem 0.375rem;
+  background: color-mix(in srgb, var(--paper) 14%, var(--field-deep));
+  color: #fff;
+  line-height: 1.32;
+  text-align: left;
+  transition:
+    background-color 0.25s,
+    color 0.2s,
+    scale 0.6s var(--ease-spring);
+}
+
+.script li[data-voice='waiter'] button {
+  --paper: var(--bubble-help);
+  --marker: #fff;
+  border-radius: 1.25rem 1.25rem 0.375rem;
+}
+
+.script button:active {
+  scale: 0.97;
+  transition-duration: 0.07s;
+}
+
+.script button:hover {
+  background: color-mix(in srgb, var(--paper) 26%, var(--field-deep));
+}
+
+.script button[aria-current] {
+  background: var(--paper);
+  color: var(--on-bubble);
+  scale: 1.045;
+}
+
+.who {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  opacity: 0.82;
+}
+
+.script li[data-again] .who {
+  display: none;
+}
+
+@container stage (aspect-ratio < 1) {
+  .script {
+    height: auto;
+    padding: 1.25rem 1rem 2rem;
+    overflow: visible;
+  }
+}

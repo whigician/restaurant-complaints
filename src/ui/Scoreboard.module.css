@@ -1,0 +1,116 @@
+/* The board adapts to the room it is given, not to the screen. */
+.room {
+  container: board / inline-size;
+}
+
+.board {
+  display: flex;
+  width: fit-content;
+  margin: 0;
+  padding: 0.375rem 0.5rem;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.cell {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 0.5625rem;
+  align-items: center;
+  padding: 2px 0.8125rem;
+}
+
+.cell + .cell {
+  border-left: 1px solid var(--line);
+}
+
+.icon {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--mist);
+  animation: hop 0.65s var(--ease-spring);
+}
+
+.ring {
+  fill: none;
+  stroke: currentColor;
+  rotate: -90deg;
+}
+
+.ring circle {
+  stroke-width: 4.2;
+  stroke-linecap: round;
+}
+
+.ring circle:first-child {
+  opacity: 0.2;
+}
+
+.icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke-width: 2.6;
+}
+
+.cell dt {
+  font-size: 0.8125rem;
+  line-height: 1.15;
+  color: var(--ink-soft);
+}
+
+.cell dd {
+  margin: 0;
+  min-width: 2.1ch;
+  font: 750 1.125rem/1.1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.correct .icon {
+  background: var(--good-pale);
+  color: var(--good);
+}
+
+.mistakes .icon {
+  background: var(--bad-pale);
+  color: var(--bad);
+}
+
+@keyframes hop {
+  from {
+    scale: 1.35;
+    rotate: -14deg;
+  }
+}
+
+/* Narrow: no icons, the numbers carry the color. */
+@container board (width < 30rem) {
+  .board {
+    width: 100%;
+  }
+  .icon {
+    display: none;
+  }
+  .cell {
+    display: block;
+    flex: 1;
+    padding-inline: 4px;
+    text-align: center;
+  }
+  .correct dd {
+    color: var(--good);
+  }
+  .mistakes dd {
+    color: var(--bad);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon {
+    animation: none;
+  }
+}

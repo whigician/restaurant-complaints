@@ -1,0 +1,328 @@
+.language {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 2.6cqh, 1.5rem);
+  height: 100cqh;
+  min-height: 32rem;
+  padding: clamp(0.875rem, 3.6cqh, 2rem) clamp(1.125rem, 3.4cqw, 2.5rem) clamp(1rem, 4cqh, 2.25rem);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem 1.5rem;
+}
+
+.heading h2 {
+  font-size: clamp(1.75rem, min(3.9cqw, 6.2cqh), 2.875rem);
+}
+
+.heading p {
+  margin-top: 0.375rem;
+  line-height: 1.3;
+}
+
+/* The count moves to the next line as a whole. */
+.heading p span {
+  white-space: nowrap;
+}
+
+.heading p b {
+  font-family: var(--font-display);
+}
+
+.tabs {
+  display: none;
+}
+
+.panels {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / repeat(3, minmax(0, 1fr));
+  column-gap: clamp(0.75rem, 1.8cqw, 1.25rem);
+}
+
+/* Title, scene and list share their rows across the three panels. */
+.panel {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  min-height: 0;
+  border-radius: 1.75rem;
+  background: var(--card);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.panel header {
+  padding: clamp(0.625rem, 2.2cqh, 1.125rem) 1.25rem clamp(0.5rem, 1.6cqh, 0.875rem);
+}
+
+.panel h3 {
+  font-size: clamp(1.25rem, 2.2cqw, 1.5rem);
+}
+
+.panel header p {
+  margin-top: 4px;
+  font-size: 1rem;
+  line-height: 1.25;
+  color: var(--ink-soft);
+}
+
+.scene {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 0.75rem;
+  background: var(--wall);
+}
+
+.picture {
+  overflow: hidden;
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: 0.75rem;
+}
+
+.bubble {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 0.5625rem;
+  max-width: calc(100% - 1.25rem);
+  min-height: 2.875rem;
+  padding: 0.5rem 0.8125rem 0.5625rem 1.0625rem;
+  border-radius: 1.4375rem;
+  background: #fff;
+  --marker: #ffd45e;
+  color: #2b1433;
+  font: 700 clamp(1.0625rem, 1.55cqw, 1.25rem)/1.15 var(--font-display);
+  text-align: left;
+  text-wrap: balance;
+}
+
+.said {
+  display: block;
+}
+
+.bubble svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* The tail points down at whoever is speaking. */
+.bubble::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 2px);
+  width: 1.25rem;
+  height: 1.0625rem;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 30% 100%);
+}
+
+.panel[data-speaker='waiter'] .bubble {
+  background: #ffd45e;
+  --marker: #fff;
+  transform-origin: 32% 130%;
+}
+
+.panel[data-speaker='waiter'] .bubble::after {
+  left: 28%;
+}
+
+.panel[data-speaker='customer'] .bubble {
+  transform-origin: 68% 130%;
+}
+
+.panel[data-speaker='customer'] .bubble::after {
+  right: 28%;
+  scale: -1 1;
+}
+
+.panel ul {
+  display: grid;
+  gap: 2px;
+  padding: clamp(0.375rem, 1.3cqh, 0.75rem) 0.625rem clamp(0.5rem, 1.4cqh, 0.75rem);
+}
+
+.phrase {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: clamp(2.375rem, 5.6cqh, 3rem);
+  padding: 3px 0.75rem 3px 0.375rem;
+  border-radius: 1rem;
+  font-weight: 500;
+  line-height: 1.22;
+  text-align: left;
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    translate 0.5s var(--ease-spring);
+}
+
+.phrase:hover {
+  background: var(--mist);
+}
+
+.phrase > :last-child {
+  transition: translate 0.5s var(--ease-spring);
+}
+
+.phrase:hover > :last-child {
+  translate: 4px 0;
+}
+
+.phrase:active {
+  translate: 0 2px;
+  transition-duration: 0.16s, 0.16s, 0.07s;
+}
+
+.phrase .icon {
+  transition:
+    background-color 0.2s,
+    scale 0.5s var(--ease-spring);
+}
+
+.phrase:hover .icon {
+  scale: 1.1;
+}
+
+.phrase[data-speaking] {
+  background: #2b1433;
+  color: #fff;
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 50%;
+  background: var(--mist);
+}
+
+.icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.icon[data-heard] {
+  background: var(--good-pale);
+  color: var(--good);
+}
+
+.icon[data-heard] svg {
+  stroke-width: 3;
+}
+
+.phrase[data-speaking] .icon {
+  background: #ffd45e;
+  color: #2b1433;
+}
+
+/* Short laptop screens: tighter lists, so the two people keep their size. */
+@container stage (height < 43rem) and (aspect-ratio > 1) {
+  .heading > :first-child {
+    display: flex;
+    align-items: baseline;
+    gap: 1.125rem;
+  }
+  .panel header {
+    padding: 0.5625rem 1rem 0.5rem;
+  }
+  .panel h3 {
+    font-size: 1.1875rem;
+  }
+  .panel header p {
+    margin-top: 2px;
+    font-size: 0.9375rem;
+  }
+  .scene {
+    padding-top: 0.5rem;
+  }
+  .bubble {
+    min-height: 2.375rem;
+    padding-block: 0.3125rem 0.375rem;
+  }
+  .picture {
+    margin-top: 0.375rem;
+  }
+  .panel ul {
+    gap: 0;
+    padding: 0.3125rem 0.5rem 0.4375rem;
+  }
+  .phrase {
+    gap: 0.5625rem;
+    min-height: 2rem;
+    padding-block: 2px;
+    font-size: 1rem;
+    line-height: 1.12;
+  }
+  .icon {
+    width: 1.6875rem;
+    height: 1.6875rem;
+  }
+  .icon svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+}
+
+/* Portrait screens show one panel at a time, chosen with the tabs. */
+@container stage (aspect-ratio < 1) {
+  .language {
+    height: auto;
+    min-height: 100cqh;
+    gap: 1rem;
+    padding: 1.25rem 1rem 1.5rem;
+  }
+
+  .heading > :first-child {
+    padding-inline: 4px;
+  }
+
+  .tabs {
+    display: block;
+    width: 100%;
+  }
+
+  .tabs > div {
+    display: flex;
+  }
+
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+  }
+
+  .panel:not([data-active]) {
+    display: none;
+  }
+
+  .picture {
+    flex: none;
+    aspect-ratio: 400 / 252;
+    /* Whatever the heading and the list leave free on a tablet. */
+    max-height: max(17rem, 100cqh - 39.75rem);
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .bubble {
+    font-size: clamp(1.1875rem, 3.6cqw, 1.75rem);
+  }
+
+  .phrase {
+    min-height: 3.25rem;
+    font-size: clamp(1.0625rem, 2.6cqw, 1.25rem);
+  }
+}

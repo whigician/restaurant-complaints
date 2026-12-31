@@ -1,0 +1,175 @@
+/*
+ * Design tokens.
+ *
+ * Fields run cold to hot (ice to tomato), following the dish in the story:
+ * the pasta arrives cold on slide 1 and the kitchen is hot on slide 7.
+ */
+:root {
+  --ink: #2b1433;
+  --ink-soft: #5d4b63;
+  --card: #ffffff;
+  --mist: #f3eff5;
+  --line: #ddd3e2;
+  --brand: #4f46e5;
+
+  /* The person with the problem speaks in white, the person who helps in butter. */
+  --bubble-ask: #ffffff;
+  --bubble-help: #ffd45e;
+  --on-bubble: #2b1433;
+
+  --good: #1f6b43;
+  --good-pale: #d8f0e1;
+  --bad: #b92e18;
+  --bad-pale: #ffdfd8;
+
+  --font-display: 'Gabarito Variable', 'Trebuchet MS', sans-serif;
+  --font-text: 'Atkinson Hyperlegible Next Variable', Verdana, sans-serif;
+
+  --radius-s: 0.75rem;
+  --radius-m: 1.125rem;
+  --radius-l: 1.75rem;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-camera: cubic-bezier(0.62, 0, 0.18, 1);
+  /* A real spring (stiffness 260, damping 17), sampled. Give it about 0.7s. */
+  --ease-spring: linear(
+    0,
+    0.093,
+    0.305,
+    0.553,
+    0.78,
+    0.957,
+    1.071,
+    1.129,
+    1.142,
+    1.126,
+    1.094,
+    1.059,
+    1.027,
+    1.003,
+    0.988,
+    0.981,
+    0.98,
+    0.983,
+    0.987,
+    0.992,
+    0.997,
+    1,
+    1.002,
+    1.003,
+    1
+  );
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --ink: #f8f1fb;
+  --ink-soft: #c9b9d0;
+  --card: #331f3c;
+  --mist: #43304c;
+  --line: #5b4565;
+  --bubble-ask: #f8f1fb;
+  --good: #7ddba4;
+  --good-pale: #1d4a33;
+  --bad: #ff9d8a;
+  --bad-pale: #5e2116;
+  color-scheme: dark;
+}
+
+[data-tone] {
+  background-color: var(--field);
+  color: var(--on-field);
+}
+
+[data-tone='ice'] {
+  --field: #b7e3f3;
+  --field-deep: #8ccbe4;
+  --field-pale: #e4f5fb;
+}
+[data-tone='dusk'] {
+  --field: #8fb6f2;
+  --field-deep: #6793de;
+  --field-pale: #dfeafd;
+}
+[data-tone='teal'] {
+  --field: #12626a;
+  --field-deep: #0b474e;
+  --field-pale: #d3e9e8;
+}
+[data-tone='basil'] {
+  --field: #256f47;
+  --field-deep: #174f32;
+  --field-pale: #d8f0e1;
+}
+[data-tone='butter'] {
+  --field: #ffd45e;
+  --field-deep: #eeb42a;
+  --field-pale: #fff3cb;
+}
+[data-tone='apricot'] {
+  --field: #ffad6b;
+  --field-deep: #ee8b42;
+  --field-pale: #ffe6d1;
+}
+[data-tone='tomato'] {
+  --field: #d93d25;
+  --field-deep: #a92916;
+  --field-pale: #ffdfd8;
+}
+
+[data-tone] {
+  --on-field: #2b1433;
+}
+[data-tone='teal'],
+[data-tone='basil'],
+[data-tone='tomato'] {
+  --on-field: #ffffff;
+}
+
+/* The accent is the color of the slide when it is used on a card, as on the video timeline. */
+[data-tone] {
+  --accent: var(--field);
+  --on-accent: var(--on-field);
+}
+
+:root[data-theme='dark'] [data-tone] {
+  --on-field: #ffffff;
+  --accent: color-mix(in oklab, var(--field) 42%, #ffffff);
+  --on-accent: #1d0f24;
+}
+:root[data-theme='dark'] [data-tone='ice'] {
+  --field: #1f5569;
+  --field-deep: #153e4e;
+  --field-pale: #2a6a81;
+}
+:root[data-theme='dark'] [data-tone='dusk'] {
+  --field: #30468f;
+  --field-deep: #22336d;
+  --field-pale: #3f59ad;
+}
+:root[data-theme='dark'] [data-tone='teal'] {
+  --field: #0d4a51;
+  --field-deep: #07343a;
+  --field-pale: #17626b;
+}
+:root[data-theme='dark'] [data-tone='basil'] {
+  --field: #1a5234;
+  --field-deep: #103824;
+  --field-pale: #256f47;
+}
+:root[data-theme='dark'] [data-tone='butter'] {
+  --field: #6a4c0c;
+  --field-deep: #4d3705;
+  --field-pale: #86621a;
+}
+:root[data-theme='dark'] [data-tone='apricot'] {
+  --field: #7a431a;
+  --field-deep: #5a2f0f;
+  --field-pale: #985725;
+}
+:root[data-theme='dark'] [data-tone='tomato'] {
+  --field: #872514;
+  --field-deep: #64180b;
+  --field-pale: #a63522;
+}

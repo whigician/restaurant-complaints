@@ -1,0 +1,100 @@
+.bubble {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.1rem 1.05rem 1.4rem;
+  border-radius: var(--radius-l);
+  background: var(--paper);
+  color: var(--on-bubble);
+}
+
+.ask {
+  --paper: var(--bubble-ask);
+  --marker: #ffd45e;
+}
+.help {
+  --paper: var(--bubble-help);
+  --marker: #fff;
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+}
+
+.who {
+  margin-bottom: 0.15rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--on-bubble) 74%, var(--paper));
+}
+
+.text {
+  font: 650 clamp(1.1875rem, 2.2cqw, 1.625rem) / 1.2 var(--font-display);
+  text-wrap: pretty;
+}
+
+.tail {
+  position: absolute;
+  bottom: 0.875rem;
+  width: 1.625rem;
+  height: 1.75rem;
+  color: var(--paper);
+}
+
+.left .tail {
+  left: -1.0625rem;
+}
+.right .tail {
+  right: -1.0625rem;
+  transform: scaleX(-1);
+}
+
+.bubble[data-turned] {
+  animation: tint 0.5s ease-in;
+}
+
+.bubble[data-turned] .tail {
+  transform-origin: 0 40%;
+  animation: grow 0.6s 0.28s var(--ease-spring) backwards;
+}
+
+.bubble[data-turned] .who {
+  animation: fade 0.3s 0.25s backwards;
+}
+
+@keyframes tint {
+  from {
+    background-color: var(--card);
+  }
+}
+
+@keyframes grow {
+  from {
+    scale: 0;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@container stage (height < 43rem) and (aspect-ratio > 1) {
+  .bubble {
+    padding-block: 0.65rem 0.7rem;
+  }
+  .text {
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble[data-turned],
+  .bubble[data-turned] .tail,
+  .bubble[data-turned] .who {
+    animation: none;
+  }
+}

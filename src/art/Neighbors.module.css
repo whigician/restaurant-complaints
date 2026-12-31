@@ -1,0 +1,181 @@
+.building {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pulse {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.float {
+  animation: float 1.8s ease-in-out infinite alternate;
+}
+
+.lights {
+  transform-origin: 75px 0;
+  animation: sway 1.4s ease-in-out infinite alternate;
+}
+
+.dance {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: hop 0.5s ease-in-out infinite alternate;
+}
+
+.thump {
+  transform-origin: 24px 118px;
+  animation: thump 0.5s ease-in-out infinite alternate;
+}
+
+.bark {
+  transform-origin: 110px 70px;
+  animation: bark 0.45s ease-in-out infinite alternate;
+}
+
+.wag {
+  transform-origin: 134px 104px;
+  animation: wag 0.24s ease-in-out infinite alternate;
+}
+
+.buzz {
+  animation: buzz 0.5s ease-in-out infinite alternate;
+}
+
+.frame {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.fumes path {
+  stroke-dasharray: 0.45 1.6;
+  animation: fume 3.2s linear infinite;
+}
+.fumes path:nth-child(2) {
+  animation-delay: -1.2s;
+}
+.fumes path:nth-child(3) {
+  animation-delay: -2.2s;
+}
+
+.honk {
+  animation: honk 0.5s;
+}
+
+.shake {
+  animation: shake 0.18s linear infinite alternate;
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+.snooze {
+  animation: float 2.6s ease-in-out infinite alternate;
+}
+
+.tick {
+  /* After the blind has gone up again. */
+  animation: tick 0.7s 1s var(--ease-spring) backwards;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes float {
+  to {
+    transform: translateY(-9px);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes hop {
+  from {
+    transform: translateY(2px) rotate(-3deg) scaleY(0.96);
+  }
+  to {
+    transform: translateY(-9px) rotate(3deg) scaleY(1.03);
+  }
+}
+@keyframes thump {
+  to {
+    transform: scale(1.05);
+  }
+}
+@keyframes bark {
+  to {
+    transform: rotate(5deg) translateY(-3px);
+  }
+}
+@keyframes wag {
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes buzz {
+  to {
+    opacity: 0.35;
+  }
+}
+@keyframes fume {
+  0% {
+    stroke-dashoffset: 0.45;
+    opacity: 0;
+  }
+  20%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -1.05;
+    opacity: 0;
+  }
+}
+@keyframes honk {
+  20%,
+  60% {
+    translate: 0 -9px;
+    rotate: -2deg;
+  }
+  40%,
+  80% {
+    translate: 0 0;
+    rotate: 1deg;
+  }
+}
+@keyframes shake {
+  from {
+    transform: translateX(-1.6px) rotate(-0.8deg);
+  }
+  to {
+    transform: translateX(1.6px) rotate(0.8deg);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes tick {
+  from {
+    transform: scale(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fumes path {
+    stroke-dasharray: none;
+  }
+  .building * {
+    animation: none !important;
+  }
+}

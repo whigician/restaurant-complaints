@@ -1,0 +1,95 @@
+import { useAnimationFrame, useReducedMotion } from 'motion/react';
+import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { mouthAt, wordAt, type Voice } from '../../lib/voice.ts';
+import { useParts, type Parts } from '../../motion/useParts.ts';
+import { mouthShape, Rig, type Pose } from './rig.ts';
+
+export interface Life {
+  /** Set while this person speaks. True means "speaking, but with nothing to read the lips from". */
+  voice?: Voice | boolean | null;
+  /** Nods now and then while the other person speaks. */
+  listening?: boolean;
+  /** Seconds to wait before coming up from behind the table. Leave out to be there from the start. */
+  enter?: number;
+}
+
+const BELOW = 250;
+
+/** Breath runs from -1 to 1; lids close from 1 to 0 in a blink. */
+export type Draw = (parts: Parts, at: Pose, breath: number, lids: number) => void;
+
+const BLINK = 0.17;
+
+/**
+ * Brings a drawing to life: carries it from pose to pose, and adds what nobody has to ask for,
+ * like breathing, blinking and moving the lips to the voice.
+ */
+export function usePuppet(
+  root: RefObject<SVGGElement | null>,
+  pose: Pose,
+  { voice, listening, enter }: Life,
+  draw: Draw,
+) {
+  const still = useReducedMotion();
+  const parts = useParts(root);
+  const rig = useRef<Rig>(null);
+  const life = useRef({ blinkAt: 1.5, nodAt: 1, word: -1, line: '', seen: true, checkAt: 0, phase: 0, upAt: -1 });
+
+  useLayoutEffect(() => {
+    rig.current ??= new Rig(enter === undefined ? pose : { ...pose, rise: BELOW });
+    if (still) rig.current.jump(pose);
+    draw(parts.current, rig.current.at, 0, 1);
+    // The first drawing, and every pose for people who prefer less motion.
+    // Otherwise the frame loop below takes it from here.
+    // `enter` only matters the first time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parts, pose, still, draw]);
+
+  useAnimationFrame((time, delta) => {
+    const puppet = rig.current;
+    const state = life.current;
+    if (still || !puppet) return;
+    const now = time / 1000;
+    if (now > state.checkAt) {
+      state.checkAt = now + 0.4;
+      state.seen = root.current?.checkVisibility?.() ?? true;
+      if (!state.phase) state.phase = Math.random() * 6;
+    }
+    if (!state.seen) return;
+
+    const target = { ...pose };
+    if (state.upAt < 0) state.upAt = now + (enter ?? 0);
+    if (now < state.upAt) target.rise = BELOW;
+    if (voice === true) {
+      target.open = 0.35 + 0.35 * Math.sin(now * 19) * Math.sin(now * 7.3);
+    } else if (voice) {
+      const [open, wide] = mouthShape(mouthAt(voice));
+      target.open = open;
+      target.wide = wide;
+      if (state.line !== voice.id) Object.assign(state, { line: voice.id, word: -1 });
+      const word = wordAt(voice);
+      if (word > state.word) {
+        state.word = word;
+        // Long words carry the beat: the head dips, the brows lift, the hand marks it.
+        const length = voice.timing.words[word * 2 + 1]! - voice.timing.words[word * 2]!;
+        const beat = Math.min(length / 0.4, 1.2);
+        if (beat > 0.45) {
+          puppet.kick('nod', 34 * beat);
+          puppet.kick('brows', 5 * beat);
+          puppet.kick('nearY', -95 * beat);
+          puppet.kick('tilt', (word % 2 ? 1 : -1) * 16 * beat);
+          puppet.kick('rise', -14 * beat);
+        }
+      }
+    } else if (listening && now > state.nodAt) {
+      state.nodAt = now + 1.6 + Math.random() * 1.9;
+      puppet.kick('nod', 62);
+    }
+
+    puppet.step(target, delta / 1000);
+
+    if (now > state.blinkAt + BLINK) state.blinkAt = now + (Math.random() < 0.18 ? 0.09 : 1.4 + Math.random() * 3.6);
+    const lids = now > state.blinkAt ? Math.abs(Math.cos(((now - state.blinkAt) / BLINK) * Math.PI)) : 1;
+    draw(parts.current, puppet.at, Math.sin(now * 1.75 + state.phase), lids);
+  });
+}

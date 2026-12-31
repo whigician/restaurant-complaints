@@ -1,0 +1,129 @@
+.lamp {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sway {
+  transform-origin: 80px 0;
+  animation: sway 4.8s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-1.8deg);
+  }
+  to {
+    transform: rotate(1.8deg);
+  }
+}
+
+.bell,
+.plate {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.plunger {
+  transition: transform 0.5s var(--ease-spring);
+}
+
+:is(button:active) .plunger {
+  transform: translateY(9px);
+  transition-duration: 0.05s;
+}
+
+.ringing {
+  transform-origin: 80px 88px;
+  animation: ring 0.75s ease-out;
+}
+
+@keyframes ring {
+  0% {
+    transform: scale(1.07, 0.88);
+  }
+  14% {
+    transform: scale(0.96, 1.07) rotate(3deg);
+  }
+  28% {
+    transform: rotate(-3.2deg);
+  }
+  42% {
+    transform: rotate(2.4deg);
+  }
+  58% {
+    transform: rotate(-1.5deg);
+  }
+  76% {
+    transform: rotate(0.8deg);
+  }
+}
+
+.waves path {
+  opacity: 0;
+  transform-origin: 80px 60px;
+  animation: wave 0.6s ease-out;
+}
+.waves path:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+@keyframes wave {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+/* The covered plate comes along the counter, stops, and the cover goes up. */
+.serve {
+  animation: serve 0.8s var(--ease-spring) backwards;
+}
+
+@keyframes serve {
+  from {
+    transform: translateX(-520px);
+  }
+}
+
+.cover {
+  opacity: 0;
+  transform-origin: 82px -14px;
+  animation: lift 0.75s 0.75s cubic-bezier(0.5, 0, 0.4, 1) backwards;
+}
+
+@keyframes lift {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  18% {
+    transform: scale(1.04, 0.92);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-110px) rotate(24deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sway,
+  .ringing,
+  .waves path,
+  .serve,
+  .cover {
+    animation: none;
+  }
+}

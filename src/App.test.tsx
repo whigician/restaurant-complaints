@@ -1,0 +1,87 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { App } from './App.tsx';
+
+const open = (slide: number) => {
+  window.history.replaceState(null, '', `/?slide=${slide}`);
+  render(<App />);
+  return userEvent.setup();
+};
+
+describe('the reader', () => {
+  it('opens the slide in the address and turns pages with buttons and arrow keys', async () => {
+    const user = open(5);
+    expect(await screen.findByRole('heading', { name: 'New vocabulary', level: 2 })).toBeVisible();
+    await user.click(screen.getAllByRole('button', { name: 'Next slide' })[0]!);
+    expect(await screen.findByRole('heading', { name: 'Apologies in a restaurant' })).toBeVisible();
+    expect(window.location.search).toBe('?slide=6');
+    await user.keyboard('{ArrowLeft}');
+    expect(window.location.search).toBe('?slide=5');
+  });
+});
+
+describe('matching', () => {
+  it('explains a wrong reply, accepts the right one, and moves on', async () => {
+    const user = open(2);
+    await user.click(await screen.findByRole('button', { name: /park somewhere else/ }));
+    expect(screen.getByText(/Not that one/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /lower the music/ }));
+    await waitFor(() => expect(screen.queryByText(/Not that one/)).not.toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Next complaint' }));
+    // The next complaint is read out, so its button offers to stop it.
+    expect(screen.getByRole('button', { name: /^Stop: Your dog keeps barking/ })).toBeInTheDocument();
+  });
+});
+
+describe('word order', () => {
+  it('can be solved with the keyboard alone, without turning the page', async () => {
+    const user = open(7);
+    const words = ['This', 'dish', 'is', 'too', 'spicy.'];
+    const place = (word: string) => screen.getByRole('button', { name: new RegExp(`^${word}, place`) });
+    await screen.findByRole('heading', { name: 'Put the words in order' });
+    for (const [index, word] of words.entries()) {
+      place(word).focus();
+      while (
+        !place(word)
+          .getAttribute('aria-label')!
+          .includes(`place ${index + 1} of`)
+      ) {
+        await user.keyboard('{ArrowLeft}');
+        expect(place(word)).toHaveFocus();
+      }
+    }
+    await user.click(screen.getByRole('button', { name: 'Check the order' }));
+    expect(await screen.findByRole('button', { name: 'Next order' })).toBeVisible();
+    expect(window.location.search).toBe('?slide=7');
+  });
+
+  it('can be solved without dragging: press a word, then its place', async () => {
+    const user = open(7);
+    const tickets = () => screen.getAllByRole('button', { name: /, place \d of 5$/ });
+    await screen.findByRole('heading', { name: 'Put the words in order' });
+    for (const [index, word] of ['This', 'dish', 'is', 'too', 'spicy.'].entries()) {
+      const from = tickets().findIndex((ticket) => ticket.textContent === word);
+      if (from === index) continue;
+      await user.click(tickets()[from]!);
+      expect(tickets()[from]).toHaveAttribute('aria-pressed', 'true');
+      await user.click(tickets()[index]!);
+    }
+    await user.click(screen.getByRole('button', { name: 'Check the order' }));
+    expect(await screen.findByRole('button', { name: 'Next order' })).toBeVisible();
+  });
+});
+
+describe('the quiz', () => {
+  it('can be answered straight from the timeline and remembers the score', async () => {
+    const user = open(4);
+    await user.click(await screen.findByRole('button', { name: 'Question 1' }));
+    await user.click(screen.getByRole('button', { name: /It was expensive/ }));
+    expect(screen.getByText(/Listen for one word about temperature/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /It was cold/ }));
+    expect(screen.getByRole('button', { name: 'Question 1, answered' })).toBeInTheDocument();
+    const mistakes = screen.getByText('Mistakes').closest('div')!;
+    expect(within(mistakes).getByText('1')).toBeInTheDocument();
+    await waitFor(() => expect(localStorage.getItem('restaurant-complaints/progress/v1')).toContain('q-cold'));
+  });
+});

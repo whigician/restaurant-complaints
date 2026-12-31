@@ -1,0 +1,581 @@
+.picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/*
+ * Ten small scenes. Each class only names a movement; it runs while the picture is lively.
+ * All of them last 2.4 seconds or divide it evenly, so a scene ends with every part at home.
+ */
+.breathe,
+.wobble,
+.raw,
+.mercury,
+.hop,
+.lid,
+.flip,
+.toss,
+.give,
+.cherry,
+.tag,
+.unroll,
+.coin {
+  transform-box: fill-box;
+}
+
+.breathe,
+.raw {
+  transform-origin: center;
+}
+
+.wobble,
+.hop,
+.lid,
+.toss,
+.coin {
+  transform-origin: 50% 100%;
+}
+
+/* Undercooked: it wobbles like jelly, and the thermometer never gets far. */
+.picture[data-lively] .wobble {
+  animation: wobble 2.4s ease-in-out infinite;
+}
+.picture[data-lively] .raw {
+  animation: throb 1.2s ease-in-out infinite;
+}
+.mercury {
+  stroke-dasharray: 26 80;
+}
+.picture[data-lively] .mercury {
+  animation: mercury 2.4s ease-in-out infinite;
+}
+
+@keyframes wobble {
+  10% {
+    transform: scale(1.08, 0.88);
+  }
+  22% {
+    transform: scale(0.94, 1.09) skewX(5deg);
+  }
+  36% {
+    transform: scale(1.04, 0.96) skewX(-6deg);
+  }
+  50% {
+    transform: scale(0.98, 1.03) skewX(4deg);
+  }
+  66% {
+    transform: skewX(-2deg);
+  }
+  82%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes throb {
+  50% {
+    transform: scale(1.09);
+  }
+}
+@keyframes mercury {
+  0%,
+  100% {
+    stroke-dasharray: 26 80;
+  }
+  8% {
+    stroke-dasharray: 4 80;
+  }
+  55% {
+    stroke-dasharray: 40 80;
+  }
+  62%,
+  78% {
+    stroke-dasharray: 36 80;
+  }
+  70% {
+    stroke-dasharray: 40 80;
+  }
+}
+
+/* Dish: the cover goes up, and there it is. */
+.cloche {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+}
+.picture[data-lively] .cloche {
+  animation: cloche 2.4s infinite;
+}
+.picture[data-lively] .hop {
+  animation: hop 2.4s infinite;
+}
+
+@keyframes cloche {
+  0% {
+    opacity: 0;
+    transform: translateY(-120px) rotate(20deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  14% {
+    opacity: 1;
+    transform: none;
+  }
+  18% {
+    transform: scaleY(0.93);
+  }
+  24%,
+  36% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  62%,
+  100% {
+    opacity: 0;
+    transform: translateY(-120px) rotate(24deg);
+  }
+}
+@keyframes hop {
+  0%,
+  42%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scale(1.05, 0.93);
+  }
+  60% {
+    transform: translateY(-11px) scale(0.98, 1.04);
+  }
+  72% {
+    transform: scale(1.03, 0.95);
+  }
+  82% {
+    transform: none;
+  }
+}
+
+/* Kitchen: the lid dances, the pan throws the egg, the flames lick. */
+.picture[data-lively] .lid {
+  animation: lid 0.4s ease-in-out infinite;
+}
+.picture[data-lively] .toss {
+  animation: toss 2.4s ease-in-out infinite;
+}
+.picture[data-lively] .flip {
+  animation: flip 2.4s infinite;
+}
+.flip {
+  transform-origin: center;
+}
+.picture[data-lively] .dangle {
+  animation: dangle 1.2s ease-in-out infinite;
+}
+.flames path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.picture[data-lively] .flames path {
+  animation: flame 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes lid {
+  25% {
+    transform: translateY(-5px) rotate(-3.5deg);
+  }
+  60% {
+    transform: translateY(-3px) rotate(3deg);
+  }
+}
+@keyframes toss {
+  0%,
+  46%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: translateY(6px) rotate(-3deg);
+  }
+  22% {
+    transform: translateY(-8px) rotate(5deg);
+  }
+  34% {
+    transform: none;
+  }
+  66% {
+    transform: translateY(5px);
+  }
+  76% {
+    transform: none;
+  }
+}
+@keyframes flip {
+  0%,
+  14% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  40% {
+    transform: translateY(-62px) rotate(190deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  64% {
+    transform: translateY(4px) rotate(360deg);
+  }
+  72%,
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes dangle {
+  25% {
+    transform: rotate(9deg);
+  }
+  75% {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes flame {
+  to {
+    transform: scale(0.8, 1.45) skewX(6deg);
+  }
+}
+
+/* Patience: hours go by. */
+.hour {
+  transform: rotate(120deg);
+}
+.picture[data-lively] .hour {
+  animation: hours 2.4s linear infinite;
+}
+.picture[data-lively] .minute {
+  animation: minutes 0.8s linear infinite;
+}
+
+@keyframes hours {
+  from {
+    transform: rotate(120deg);
+  }
+  to {
+    transform: rotate(480deg);
+  }
+}
+@keyframes minutes {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Offer: please, take it. */
+.picture[data-lively] .give {
+  animation: give 2.4s ease-in-out infinite;
+}
+.picture[data-lively] .cherry {
+  animation: cherry 1.2s ease-in-out infinite;
+}
+.sparkles path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.picture[data-lively] .sparkles path {
+  animation: sparkle 0.8s ease-in-out infinite;
+}
+.picture[data-lively] .sparkles path:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.picture[data-lively] .sparkles path:nth-child(3) {
+  animation-delay: -0.55s;
+}
+
+@keyframes give {
+  25%,
+  45% {
+    transform: translate(18px, -7px);
+  }
+  35% {
+    transform: translate(22px, -9px);
+  }
+  70% {
+    transform: translate(-5px, 2px);
+  }
+}
+@keyframes cherry {
+  25% {
+    transform: translate(4px, -2px) rotate(16deg);
+  }
+  75% {
+    transform: translate(-4px, -1px) rotate(-16deg);
+  }
+}
+@keyframes sparkle {
+  50% {
+    transform: scale(0.2) rotate(45deg);
+  }
+}
+.picture[data-lively] .breathe {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.09);
+  }
+}
+
+/* Free drink: it fills up, and the price stays zero. */
+.picture[data-lively] .fill {
+  animation: fill 2.4s infinite;
+}
+.picture[data-lively] .bubbles circle {
+  animation: bubble 1.2s ease-in infinite;
+}
+.bubbles circle:nth-child(2) {
+  animation-delay: -0.4s !important;
+}
+.bubbles circle:nth-child(3) {
+  animation-delay: -0.7s !important;
+}
+.bubbles circle:nth-child(4) {
+  animation-delay: -0.95s !important;
+}
+.tag {
+  transform-origin: 50% 25%;
+}
+.picture[data-lively] .tag {
+  animation: tag 1.2s ease-in-out infinite;
+}
+
+@keyframes fill {
+  0% {
+    transform: translateY(82px);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  52% {
+    transform: translateY(-3px) rotate(-1.5deg);
+  }
+  64% {
+    transform: translateY(1px) rotate(1.2deg);
+  }
+  76%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes bubble {
+  from {
+    transform: translateY(26px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-24px);
+    opacity: 0;
+  }
+}
+@keyframes tag {
+  25% {
+    transform: rotate(16deg);
+  }
+  75% {
+    transform: rotate(-13deg);
+  }
+}
+
+/* Bill: the paper comes up, the coins go down. */
+.unroll {
+  transform-origin: 50% 100%;
+}
+.picture[data-lively] .unroll {
+  animation: unroll 2.4s infinite;
+}
+.picture[data-lively] .coin {
+  animation: coin 2.4s calc(var(--order) * 0.16s) infinite backwards;
+}
+
+@keyframes unroll {
+  0% {
+    transform: scaleY(0.12);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  26% {
+    transform: scale(0.97, 1.07);
+  }
+  36% {
+    transform: scale(1.02, 0.97);
+  }
+  46%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes coin {
+  0%,
+  22% {
+    opacity: 0;
+    transform: translateY(-130px) rotate(-40deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  23% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 1;
+    transform: scaleY(0.75);
+    animation-timing-function: ease-out;
+  }
+  48% {
+    transform: translateY(-13px);
+    animation-timing-function: ease-in;
+  }
+  57%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Remove from the bill: one line, gone. */
+.strike {
+  stroke-dasharray: 1;
+}
+.picture[data-lively] .strike {
+  animation: strike 2.4s infinite;
+}
+.picture[data-lively] .write {
+  animation: write 2.4s infinite;
+}
+
+@keyframes strike {
+  0%,
+  16% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+  17% {
+    opacity: 1;
+  }
+  46%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes write {
+  0% {
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+  16% {
+    transform: translate(-84px, 9px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+  26% {
+    transform: translate(-56px, 0) rotate(-3deg);
+  }
+  36% {
+    transform: translate(-26px, 7px);
+  }
+  46% {
+    transform: none;
+  }
+  56% {
+    transform: translate(9px, -13px) rotate(5deg);
+  }
+  72%,
+  100% {
+    transform: none;
+  }
+}
+
+/* Make sure: every line, one after the other. */
+.ticks path {
+  stroke-dasharray: 1;
+}
+.picture[data-lively] .ticks path {
+  animation: tick 2.4s infinite;
+}
+.picture[data-lively] .ticks path:nth-child(2) {
+  animation-name: tick-second;
+}
+.picture[data-lively] .ticks path:nth-child(3) {
+  animation-name: tick-third;
+}
+.picture[data-lively] .scan {
+  animation: scan 2.4s ease-in-out infinite;
+}
+
+@keyframes scan {
+  0%,
+  100% {
+    transform: none;
+  }
+  16%,
+  24% {
+    transform: translate(-46px, -34px);
+  }
+  36%,
+  44% {
+    transform: translate(-46px, -4px);
+  }
+  56%,
+  64% {
+    transform: translate(-46px, 24px);
+  }
+  82% {
+    transform: translate(3px, -4px) scale(1.04);
+  }
+}
+@keyframes tick {
+  0%,
+  17% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  27%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes tick-second {
+  0%,
+  37% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+  }
+  47%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes tick-third {
+  0%,
+  57% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  58% {
+    opacity: 1;
+  }
+  67%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picture[data-lively] * {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,71 @@
+.reader {
+  display: grid;
+  grid-template: 'bar bar' auto 'stage rail' minmax(0, 1fr) / minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.stage {
+  grid-area: stage;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.stage[data-beside-rail] {
+  border-top-right-radius: 1.75rem;
+}
+
+.turner {
+  position: absolute;
+  inset: 0;
+}
+
+/* A new page is always the last one in, so it lies on top of those still leaving. */
+.leaf {
+  position: absolute;
+  inset: 0;
+}
+
+.leaf[data-under] {
+  z-index: -1;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  container: stage / size;
+  transition:
+    background-color 0.5s,
+    color 0.3s;
+}
+
+.sheet {
+  position: relative;
+  display: grid;
+  min-height: 100%;
+  /* Things fly in from below and from the side. Without this, a scroll bar would flash each time. */
+  overflow: clip;
+}
+
+.dock {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .reader {
+    grid-template: 'bar' auto 'stage' minmax(0, 1fr) 'dock' auto / minmax(0, 1fr);
+  }
+
+  .dock {
+    grid-area: dock;
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
+    background: var(--card);
+  }
+}
