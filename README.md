@@ -37,6 +37,7 @@ The reader keeps its structure: top bar with Previous and Next, numbered slides 
 - **A slide that cannot be downloaded does not break the lesson.** Slides load one by one. If one fails, an empty plate and a “Try again” button take its place, and the rest of the reader keeps working (`slides/SlideBoundary.tsx`).
 - **Only what is needed is loaded.** A first visit downloads about 340 KB. The other slides follow once the cover is on screen, a voice is fetched when it is first played, and nothing is requested from YouTube until the video is used. Browsers keep the built files between visits (`vercel.json`, `netlify.toml`).
 - **Nothing depends on dragging, color or sound alone.** Exercises also work by pressing and by keyboard, and feedback is always in words. When a button goes away after it is pressed, keyboard focus moves to the nearest place marked for it (`useKeepFocus` in `reader/hooks.ts`).
+- **No answer is free, and no good answer is wrong.** Matching always offers at least three replies: when they run out, used ones come back. A reply that would also fit is never offered as a wrong one (`activities/matching/choices.ts`).
 
 ## Motion
 
@@ -54,8 +55,8 @@ Things are served, not faded in: they come from somewhere, have weight, and need
 ```
 src/
   content/      the whole lesson as typed data: change the words here, not in components
-  reader/       the frame around any lesson: bar, slide list, paging, drawing
-  activities/   the exercises: matching, word order, video quiz. Their content comes in as props
+  reader/       the frame around any lesson: bar, slide list, paging, drawing. App.tsx hands it the lesson
+  activities/   the exercises, one folder each: matching, word order, video quiz. Their content comes in as props
   slides/       one component per slide, putting the two above together
   art/          the illustrations, as SVG components that react to what happens:
                 people/ and animals/ are the cast, dining/ and neighbors/ are the sets

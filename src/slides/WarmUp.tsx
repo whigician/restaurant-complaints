@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState, type CSSProperties } from 'react';
-import { Matching } from '../activities/Matching.tsx';
+import { Matching } from '../activities/matching/Matching.tsx';
 import { Building } from '../art/neighbors/Building.tsx';
 import { TwoFlats } from '../art/neighbors/TwoFlats.tsx';
 import { BUILDING_SPOTS, type Trouble } from '../art/neighbors/spots.ts';

@@ -56,34 +56,6 @@
   min-height: 0;
 }
 
-.score {
-  padding: 1.625rem 1.625rem 0;
-}
-
-.wait {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.875rem;
-}
-
-.wait h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  font-size: 1.5rem;
-}
-
-.wait button {
-  margin-top: 4px;
-  padding-inline: 1.5rem;
-  white-space: nowrap;
-}
-
-.skip {
-  margin-left: -0.9rem;
-}
-
 @container stage (height < 35.3rem) and (aspect-ratio > 1) {
   .video {
     --chrome: 16.25rem;
@@ -105,12 +77,6 @@
   .panel {
     position: sticky;
     top: 0;
-  }
-}
-
-@container stage (height < 43rem) and (aspect-ratio > 1) {
-  .score {
-    padding: 0.875rem 1.125rem 0;
   }
 }
 
@@ -150,29 +116,11 @@
     min-height: 0;
     overflow-y: auto;
   }
-
-  .score {
-    padding: 1rem 1rem 0;
-  }
 }
 
-/* Phones: the ticket comes first, so the button that starts the quiz is on the screen. */
 @container stage (aspect-ratio < 1) and (width < 40rem) {
   .main {
     gap: 0.5rem;
     padding-block: 0.625rem;
-  }
-  .wait {
-    gap: 0.5rem;
-  }
-  .wait h3 {
-    font-size: 1.25rem;
-  }
-  .wait p {
-    line-height: 1.35;
-  }
-  .score {
-    order: 1;
-    padding: 0 1rem 1rem;
   }
 }

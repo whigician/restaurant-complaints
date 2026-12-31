@@ -41,6 +41,8 @@ export interface MatchPair {
   id: string;
   prompt: Line;
   reply: Line;
+  /** Other pairs whose reply would also be a good answer here. It is never offered as a wrong one. */
+  alsoFits?: string[];
 }
 
 export interface MatchSet {

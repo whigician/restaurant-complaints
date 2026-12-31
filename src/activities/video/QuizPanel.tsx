@@ -1,25 +1,24 @@
-import { ArrowRight, Play } from 'lucide-react';
-import { Bill, Printer, QuestionTicket } from '../activities/video/Ticket.tsx';
-import type { ClipVersion } from '../activities/video/useClip.ts';
-import { lesson } from '../content/lesson.ts';
-import { ding, fanfare, thud } from '../lib/sounds.ts';
-import { Button } from '../ui/Button.tsx';
-import { Scoreboard } from '../ui/Scoreboard.tsx';
-import { Bars } from '../ui/SpeakButton.tsx';
+import { Play } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { ding, fanfare, thud } from '../../lib/sounds.ts';
+import { Button } from '../../ui/Button.tsx';
+import { Scoreboard } from '../../ui/Scoreboard.tsx';
+import { Bars } from '../../ui/SpeakButton.tsx';
+import css from './QuizPanel.module.css';
+import { Bill, Printer, QuestionTicket } from './Ticket.tsx';
+import type { ClipVersion } from './useClip.ts';
 import type { VideoQuiz } from './useVideoQuiz.ts';
-import css from './Video.module.css';
-
-const { questions } = lesson.video;
 
 interface QuizPanelProps {
   quiz: VideoQuiz;
   version: ClipVersion;
-  onNext: () => void;
+  /** What to do when every question is answered. */
+  finished: ReactNode;
 }
 
 /** Beside the video: the score, and the slip of paper that belongs to this moment. */
-export function QuizPanel({ quiz, version, onNext }: QuizPanelProps) {
-  const { controls, activity, asking, upcoming, begun, resume, replay } = quiz;
+export function QuizPanel({ quiz, version, finished }: QuizPanelProps) {
+  const { questions, controls, activity, asking, upcoming, begun, resume, replay } = quiz;
   const waiting = controls.status === 'playing' ? `next-${upcoming?.id}` : begun ? 'rest' : 'start';
   return (
     <>
@@ -57,9 +56,7 @@ export function QuizPanel({ quiz, version, onNext }: QuizPanelProps) {
               controls.seek(0);
             }}
           >
-            <Button look="primary" iconAfter={<ArrowRight aria-hidden="true" />} onClick={onNext}>
-              Learn the new words
-            </Button>
+            {finished}
           </Bill>
         ) : (
           <Waiting quiz={quiz} version={version} />
@@ -70,8 +67,8 @@ export function QuizPanel({ quiz, version, onNext }: QuizPanelProps) {
 }
 
 /** Between two questions: listen, go on, or begin. */
-function Waiting({ quiz, version }: Omit<QuizPanelProps, 'onNext'>) {
-  const { controls, activity, upcoming, begun, jumpTo } = quiz;
+function Waiting({ quiz, version }: Omit<QuizPanelProps, 'finished'>) {
+  const { questions, controls, activity, upcoming, begun, jumpTo } = quiz;
   const { status, play } = controls;
   const left = questions.length - activity.solved.size;
   const number = questions.indexOf(upcoming!) + 1;

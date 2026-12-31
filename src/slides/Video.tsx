@@ -2,8 +2,10 @@ import { ArrowRight, ListChecks, Popcorn, RotateCcw } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { Player, type PictureProps } from '../activities/video/Player.tsx';
+import { QuizPanel } from '../activities/video/QuizPanel.tsx';
 import { Script } from '../activities/video/Script.tsx';
 import type { ClipVersion } from '../activities/video/useClip.ts';
+import { useVideoQuiz } from '../activities/video/useVideoQuiz.ts';
 import { RestaurantScene } from '../art/Restaurant.tsx';
 import { lesson } from '../content/lesson.ts';
 import { useActivity } from '../lib/Progress.tsx';
@@ -14,8 +16,6 @@ import type { SlideProps } from '../reader/types.ts';
 import { Button } from '../ui/Button.tsx';
 import { Tabs } from '../ui/Tabs.tsx';
 import { Title } from '../ui/Title.tsx';
-import { QuizPanel } from './QuizPanel.tsx';
-import { useVideoQuiz } from './useVideoQuiz.ts';
 import css from './Video.module.css';
 import { sceneAt } from './videoScene.ts';
 
@@ -48,7 +48,7 @@ export default function Video({ meta, onNext, onGo }: SlideProps) {
   const [script, setScript] = useState(true);
   const at = useEntrance(0.07, 0.35);
   const { solve: markWatched } = useActivity('watch', WATCHED, false);
-  const state = useVideoQuiz(quiz, version, { host, panel });
+  const state = useVideoQuiz(clip, quiz, version, { host, panel });
   const { controls, activity, asking, jumpTo } = state;
   const { status, line, voice, play, seek } = controls;
 
@@ -121,7 +121,17 @@ export default function Video({ meta, onNext, onGo }: SlideProps) {
             />
           )}
 
-          {quiz && <QuizPanel quiz={state} version={version} onNext={onNext} />}
+          {quiz && (
+            <QuizPanel
+              quiz={state}
+              version={version}
+              finished={
+                <Button look="primary" iconAfter={<ArrowRight aria-hidden="true" />} onClick={onNext}>
+                  Learn the new words
+                </Button>
+              }
+            />
+          )}
         </div>
       )}
     </div>

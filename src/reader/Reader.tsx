@@ -21,6 +21,8 @@ interface ReaderProps {
   /** The activities on each slide, for the progress shown in the rail. */
   activities: Record<SlideId, ActivitySize[]>;
   Slide: ComponentType<SlideProps>;
+  /** The small picture of a slide in the rail. */
+  Thumb: ComponentType<{ id: SlideId }>;
   /** Slides that return the same key keep their state between them (the video plays on into the quiz). */
   groupOf?: (id: SlideId) => string;
   /** Shown over the lesson after the last slide. */
@@ -30,7 +32,7 @@ interface ReaderProps {
 }
 
 /** The frame around any lesson: bar, slide rail, paging, tools. It knows nothing about restaurants. */
-export function Reader({ lesson, activities, Slide, Ending, groupOf = (id) => id, startAt = 0 }: ReaderProps) {
+export function Reader({ lesson, activities, Slide, Thumb, Ending, groupOf = (id) => id, startAt = 0 }: ReaderProps) {
   const { slides } = lesson;
   const [index, setIndex] = useSlideRoute(slides.length, startAt);
   const slide = slides[index]!;
@@ -81,7 +83,7 @@ export function Reader({ lesson, activities, Slide, Ending, groupOf = (id) => id
   useArrowKeys(onPrevious, onNext);
 
   const paging = { index, count: slides.length, onPrevious, onNext };
-  const rail = { slides, states, index, onPick: go };
+  const rail = { Thumb, slides, states, index, onPick: go };
   const isNarrow = narrow || fullscreen.active;
 
   return (

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Thumb } from './art/Thumbs.tsx';
 import { lesson } from './content/lesson.ts';
 import type { SlideId } from './content/types.ts';
 import { ProgressProvider } from './lib/Progress.tsx';
@@ -37,6 +38,7 @@ export function App({ startAt }: { startAt?: number }) {
             lesson={lesson}
             activities={ACTIVITIES}
             Slide={Slide}
+            Thumb={Thumb}
             Ending={Finish}
             groupOf={groupOf}
             startAt={startAt}

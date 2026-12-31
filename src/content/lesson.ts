@@ -146,6 +146,7 @@ export const lesson: Lesson = {
         },
         {
           id: 'dog',
+          alsoFits: ['smell'],
           prompt: {
             id: 'match-dog-prompt',
             voice: 'tenant',
@@ -185,6 +186,7 @@ export const lesson: Lesson = {
         },
         {
           id: 'laundry',
+          alsoFits: ['smell'],
           prompt: {
             id: 'match-laundry-prompt',
             voice: 'tenant',
@@ -222,6 +224,7 @@ export const lesson: Lesson = {
         },
         {
           id: 'topic',
+          alsoFits: ['when'],
           prompt: {
             id: 'noise-topic-prompt',
             voice: 'wilson',
@@ -248,6 +251,7 @@ export const lesson: Lesson = {
         },
         {
           id: 'morning',
+          alsoFits: ['timer'],
           prompt: {
             id: 'noise-morning-prompt',
             voice: 'wilson',
@@ -261,6 +265,7 @@ export const lesson: Lesson = {
         },
         {
           id: 'timer',
+          alsoFits: ['when', 'morning'],
           prompt: {
             id: 'noise-timer-prompt',
             voice: 'wilson',
@@ -274,6 +279,7 @@ export const lesson: Lesson = {
         },
         {
           id: 'goodbye',
+          alsoFits: ['timer'],
           prompt: {
             id: 'noise-goodbye-prompt',
             voice: 'wilson',

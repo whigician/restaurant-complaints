@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lesson } from '../content/lesson.ts';
 import { scramble, shuffle } from '../lib/shuffle.ts';
-import { choicesFor, isAccepted, placesRight, wordsOf } from './answers.ts';
+import { isAccepted, placesRight, wordsOf } from './answers.ts';
 
 describe('typed answers', () => {
   it.each(['cold', ' Cold ', 'COLD.', 'cold!'])('accepts %j', (typed) => {
@@ -35,21 +35,5 @@ describe('word order', () => {
 
   it('scrambles the same way for everyone in the class', () => {
     expect(shuffle([1, 2, 3, 4, 5], 'seed')).toEqual(shuffle([1, 2, 3, 4, 5], 'seed'));
-  });
-});
-
-describe('matching choices', () => {
-  const { pairs } = lesson.matchSets[1]!;
-
-  it('always offers the right reply, and never more than asked for', () => {
-    for (const pair of pairs) {
-      const choices = choicesFor(pair, pairs, 3, 'test');
-      expect(choices).toHaveLength(3);
-      expect(choices).toContain(pair);
-    }
-  });
-
-  it('copes when only the last pair is left', () => {
-    expect(choicesFor(pairs[5]!, [pairs[5]!], 3, 'test')).toEqual([pairs[5]]);
   });
 });

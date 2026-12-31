@@ -1,13 +1,8 @@
-import { useEffect, useState, type RefObject } from 'react';
-import { useClip, type ClipVersion } from '../activities/video/useClip.ts';
-import { lesson } from '../content/lesson.ts';
-import type { Question } from '../content/types.ts';
-import { useActivity } from '../lib/Progress.tsx';
-import { print } from '../lib/sounds.ts';
-
-const clip = lesson.video;
-const { questions } = clip;
-const QUESTION_IDS = questions.map((question) => question.id);
+import { useEffect, useMemo, useState, type RefObject } from 'react';
+import type { Question, VideoClip } from '../../content/types.ts';
+import { useActivity } from '../../lib/Progress.tsx';
+import { print } from '../../lib/sounds.ts';
+import { useClip, type ClipVersion } from './useClip.ts';
 
 interface Places {
   /** Where the video goes. */
@@ -19,9 +14,11 @@ interface Places {
 export type VideoQuiz = ReturnType<typeof useVideoQuiz>;
 
 /** The clip and its questions. In quiz mode every question stops the clip and is printed. */
-export function useVideoQuiz(quiz: boolean, version: ClipVersion, { host, panel }: Places) {
+export function useVideoQuiz(clip: VideoClip, quiz: boolean, version: ClipVersion, { host, panel }: Places) {
   const [askingId, setAskingId] = useState<string | null>(null);
-  const activity = useActivity('quiz', QUESTION_IDS);
+  const { questions } = clip;
+  const ids = useMemo(() => questions.map((question) => question.id), [questions]);
+  const activity = useActivity('quiz', ids);
 
   // An open question waits here while the learner goes back to plain watching.
   const asking = quiz ? (questions.find((question) => question.id === askingId) ?? null) : null;
@@ -79,5 +76,5 @@ export function useVideoQuiz(quiz: boolean, version: ClipVersion, { host, panel 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quiz]);
 
-  return { controls, activity, asking, upcoming, begun, jumpTo, resume, replay };
+  return { questions, controls, activity, asking, upcoming, begun, jumpTo, resume, replay };
 }

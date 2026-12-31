@@ -22,23 +22,23 @@ import {
   useVelocity,
 } from 'motion/react';
 import { useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
-import type { MatchPair, MatchSet } from '../content/types.ts';
-import { useActivity } from '../lib/Progress.tsx';
-import { ding, fanfare, thud } from '../lib/sounds.ts';
-import { useSpeech } from '../lib/Speech.tsx';
-import { useEntrance } from '../motion/Entrance.tsx';
-import { paper, settle } from '../motion/springs.ts';
-import { useArrival, type Place } from '../motion/useArrival.ts';
-import { Bubble } from '../ui/Bubble.tsx';
-import { Button } from '../ui/Button.tsx';
-import { Notice, type NoticeKind } from '../ui/Notice.tsx';
-import { Scoreboard } from '../ui/Scoreboard.tsx';
-import { choicesFor } from './answers.ts';
+import type { MatchPair, MatchSet } from '../../content/types.ts';
+import { useActivity } from '../../lib/Progress.tsx';
+import { ding, fanfare, thud } from '../../lib/sounds.ts';
+import { useSpeech } from '../../lib/Speech.tsx';
+import { useEntrance } from '../../motion/Entrance.tsx';
+import { paper, settle } from '../../motion/springs.ts';
+import { useArrival, type Place } from '../../motion/useArrival.ts';
+import { Bubble } from '../../ui/Bubble.tsx';
+import { Button } from '../../ui/Button.tsx';
+import { Notice, type NoticeKind } from '../../ui/Notice.tsx';
+import { Scoreboard } from '../../ui/Scoreboard.tsx';
+import { choicesFor } from './choices.ts';
 import css from './Matching.module.css';
 
 interface MatchingProps {
   set: MatchSet;
-  /** Offer this many replies at a time. Leave out to offer all that are left. */
+  /** Offer at most this many replies at a time. Leave out to offer all that are left. */
   offer?: number;
   /** The pair on screen, controlled from outside so the picture can choose it too. */
   current: string;
@@ -73,8 +73,8 @@ export function Matching({ set, offer = Infinity, current, onCurrent, finished, 
 
   const pair = set.pairs.find((item) => item.id === current) ?? set.pairs[0]!;
   const solved = activity.solved.has(pair.id);
-  const open = set.pairs.filter((item) => !activity.solved.has(item.id));
-  const choices = solved ? [] : choicesFor(pair, open, offer, set.id);
+  const isLast = set.pairs.every((item) => item.id === pair.id || activity.solved.has(item.id));
+  const choices = solved ? [] : choicesFor(pair, set.pairs, activity.solved, offer, set.id);
 
   // Feedback belongs to one pair; moving on leaves it behind.
   const own = feedback?.pair === pair.id ? feedback : null;
@@ -86,7 +86,7 @@ export function Matching({ set, offer = Infinity, current, onCurrent, finished, 
       setFlown({ pair: pair.id, from });
       activity.solve(pair.id);
       setFeedback(null);
-      if (open.length === 1) fanfare();
+      if (isLast) fanfare();
       else ding();
       speak(pair.reply);
     } else {

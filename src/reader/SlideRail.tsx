@@ -1,8 +1,7 @@
 import { PanelRightClose, PanelRightOpen, X } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useEffect, useId, useRef } from 'react';
-import { Thumb } from '../art/Thumbs.tsx';
-import type { SlideMeta } from '../content/types.ts';
+import { useEffect, useId, useRef, type ComponentType } from 'react';
+import type { SlideId, SlideMeta } from '../content/types.ts';
 import { snap } from '../motion/springs.ts';
 import { Tick } from '../ui/Marks.tsx';
 import { Roll } from '../ui/Roll.tsx';
@@ -15,13 +14,15 @@ interface SlideState {
 }
 
 interface RailProps {
+  /** The small picture of a slide. */
+  Thumb: ComponentType<{ id: SlideId }>;
   slides: readonly SlideMeta[];
   states: readonly SlideState[];
   index: number;
   onPick: (index: number) => void;
 }
 
-function SlideList({ slides, states, index, onPick }: RailProps) {
+function SlideList({ Thumb, slides, states, index, onPick }: RailProps) {
   const current = useRef<HTMLButtonElement>(null);
   const pill = useId();
   useEffect(() => {
